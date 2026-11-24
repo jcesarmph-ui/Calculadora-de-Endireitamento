@@ -1,0 +1,25 @@
+# Ambientes e arquivos gerados localmente
+.venv/
+__pycache__/
+*.py[cod]
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+*.spec
+
+# Repositório é PÚBLICO: nunca versionar dados da empresa
+# (banco, documentos do fabricante, procedimento interno, protótipo antigo, fotos)
+/dados/
+*.db
+*.db-journal
+*.xlsx
+*.pdf
+*.docx
+
+# Configurações pessoais do Claude Code
+.claude/settings.local.json
+
+# Instruções do Claude Code: ficam só no PC (cópia no repositório privado claude-config)
+CLAUDE.md
