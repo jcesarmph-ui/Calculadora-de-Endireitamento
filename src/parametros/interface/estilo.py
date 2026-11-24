@@ -97,6 +97,14 @@ QPushButton#lateral:hover {{ background: {mouse}; color: {titulo}; border: none;
 QPushButton#lateral:checked {{ background: {selecao}; color: {titulo}; font-weight: 600;
     border-left: 4px solid {destaque}; }}
 #pagina {{ background: transparent; }}
+/* Faixa de fotos da chapa: fundo de campo (nunca branco), foto escolhida com moldura. */
+QListWidget#fotos {{ background: {campo}; border: 1px solid {campo_borda}; border-radius: 4px;
+    padding: 6px; color: {dica}; outline: none; }}
+QListWidget#fotos::item {{ border: 2px solid transparent; border-radius: 4px; padding: 2px;
+    margin-right: 6px; }}
+QListWidget#fotos::item:hover {{ background: {mouse}; }}
+QListWidget#fotos::item:selected {{ background: {selecao}; border: 2px solid {destaque};
+    color: {selecao_texto}; }}
 QTableWidget {{ background: {caixa}; gridline-color: {campo_borda}; border: none;
                 selection-background-color: {selecao}; selection-color: {selecao_texto}; }}
 QTableWidget[clicavel="true"]::item:hover {{ background: {mouse_tabela}; }}
