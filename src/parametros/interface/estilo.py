@@ -1,16 +1,33 @@
 """Tema e cores — o mesmo padrão visual de todos os programas da MG.
 
 Fundo preto, contornos e títulos brancos; vermelho só no botão principal e em erros;
-amarelo em avisos; verde no que está certo. (Modo claro fica para a Fase 2.)
+amarelo em avisos; verde no que está certo. Modo claro (cinza) ou escuro, escolhido por pessoa.
 """
 
-CORES = {
+from parametros.interface.tema_icones import arquivo_do_icone
+
+ESCURO = {
     "fundo": "#000000", "caixa": "#0a0a0a", "campo": "#161616", "campo_borda": "#3a3a3a",
     "borda": "#e0e0e0", "titulo": "#ffffff", "selecao": "#424242", "botao": "#c62828",
     "botao_mouse": "#e53935", "mouse": "#2e2e2e", "mouse_tabela": "#1e1e1e",
     "certo": "#43a047", "aviso": "#ffd54f", "erro": "#ef5350", "texto": "#f0f0f0",
     "texto_campo": "#ffffff", "dica": "#9e9e9e", "desativado": "#6e6e6e",
+    "selecao_texto": "#ffffff",
 }
+# Claro = o cinza escolhido no SistemaCalibracao 1.2.0 (padrão de todos os programas da MG).
+CLARO = {
+    "fundo": "#c9c9c9", "caixa": "#dedede", "campo": "#f5f5f5", "campo_borda": "#8a8a8a",
+    "borda": "#2b2b2b", "titulo": "#111111", "selecao": "#a9a9a9", "botao": "#c62828",
+    "botao_mouse": "#e53935", "mouse": "#cfcfcf", "mouse_tabela": "#d2d2d2",
+    "certo": "#2e7d32", "aviso": "#8d6e00", "erro": "#c62828", "texto": "#141414",
+    "texto_campo": "#000000", "dica": "#555555", "desativado": "#8f8f8f",
+    "selecao_texto": "#000000",
+}
+TEMAS = {"escuro": ESCURO, "claro": CLARO}
+
+# As telas leem daqui; `aplicar_tema` troca o conteúdo (o mesmo dicionário).
+CORES = dict(ESCURO)
+_tema = ["escuro"]
 
 FAIXA_VERDE = ("#1b5e20", "#e8f5e9")
 FAIXA_AMARELA = ("#ffd54f", "#000000")
@@ -37,7 +54,13 @@ QPushButton {{ background: {campo}; border: 1px solid {borda}; border-radius: 6p
                padding: 8px 14px; }}
 QPushButton:hover:enabled {{ background: {mouse}; }}
 QPushButton:disabled {{ color: {desativado}; border: 1px solid {campo_borda}; }}
+QLineEdit:disabled, QComboBox:disabled, QDateEdit:disabled {{ color: {texto_campo}; }}
+QDateEdit::drop-down {{ subcontrol-origin: padding; subcontrol-position: center right;
+    width: 34px; border: none; }}
+QDateEdit::down-arrow {{ image: url({calendario}); width: 24px; height: 24px; }}
 QCalendarWidget QWidget {{ alternate-background-color: {campo}; }}
+QCalendarWidget QMenu {{ background: {campo}; color: {texto}; }}
+QCalendarWidget QSpinBox {{ background: {campo}; color: {texto_campo}; }}
 QCalendarWidget QAbstractItemView {{ background: {campo}; color: {texto};
     selection-background-color: {selecao}; }}
 QCalendarWidget QToolButton {{ color: {titulo}; background: transparent; font-weight: bold; }}
@@ -51,7 +74,7 @@ QTabBar::tab:hover:!selected {{ background: {mouse}; }}
 QTabBar::tab:selected {{ background: {caixa}; border: 1px solid {borda}; border-bottom: none;
                          font-weight: bold; color: {titulo}; }}
 QTableWidget {{ background: {caixa}; gridline-color: {campo_borda}; border: none;
-                selection-background-color: {selecao}; selection-color: #ffffff; }}
+                selection-background-color: {selecao}; selection-color: {selecao_texto}; }}
 QTableWidget[clicavel="true"]::item:hover {{ background: {mouse_tabela}; }}
 QHeaderView::section {{ background: {campo}; color: {titulo}; font-weight: bold; padding: 6px;
                         border: none; border-right: 1px solid {campo_borda};
@@ -71,8 +94,26 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0px; }}
 #avisos {{ color: {aviso}; }}
 #erro {{ color: {erro}; }}
 #certo {{ color: {certo}; }}
+#modo {{ color: {titulo}; font-size: 10pt; padding: 1px 4px; }}
+#modo[clicavel="true"]:hover {{ background: {mouse}; border-radius: 3px; }}
+QToolButton#botao_tema {{ background: {campo}; border: 1px solid {borda}; border-radius: 6px;
+    padding: 3px; }}
+QToolButton#botao_tema:hover {{ background: {mouse}; }}
+QToolButton#botao_tema:pressed {{ background: {selecao}; padding: 4px 2px 2px 4px; }}
 """
 
 
+def aplicar_tema(nome: str) -> None:
+    """Troca as cores do programa. Nome desconhecido = escuro."""
+    nome = nome if nome in TEMAS else "escuro"
+    CORES.clear()
+    CORES.update(TEMAS[nome])
+    _tema[0] = nome
+
+
+def tema_claro() -> bool:
+    return _tema[0] != "escuro"
+
+
 def estilo() -> str:
-    return ESTILO.format(**CORES)
+    return ESTILO.format(**CORES, calendario=arquivo_do_icone("calendar_month", CORES["titulo"]))
