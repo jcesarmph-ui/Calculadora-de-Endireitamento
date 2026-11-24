@@ -135,3 +135,9 @@ def test_fotos_antes_e_depois_de_salvar(janela, tmp_path):
     janela.remover_foto()
     assert janela.fotos.listar(rid) == []
 
+
+
+def test_pagina_como_ajustar(janela):
+    nomes = [b.text() for b, _ in janela.botoes_laterais]
+    assert nomes == ["Registro", "Registros salvos", "Relatórios", "Como ajustar", "Lixeira"]
+    assert len(janela.avisos_guia) == 2  # camber e torção: os rolos não corrigem

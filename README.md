@@ -5,9 +5,9 @@
 ![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![PySide6](https://img.shields.io/badge/PySide6-Qt-41CD52?style=for-the-badge&logo=qt&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-rede-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
-![pytest](https://img.shields.io/badge/testes-48%20passando-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
+![pytest](https://img.shields.io/badge/testes-49%20passando-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 ![Claude Code](https://img.shields.io/badge/feito%20com-Claude%20Code-D97757?style=for-the-badge&logo=anthropic&logoColor=white)
-![Versão](https://img.shields.io/badge/versão-0.7.0-555555?style=for-the-badge)
+![Versão](https://img.shields.io/badge/versão-0.8.0-555555?style=for-the-badge)
 
 **Programa desktop que registra as tentativas de ajuste dos rolos endireitadores das linhas de
 corte transversal e *aprende* com elas: a cada chapa aprovada, sugere o ajuste certo para o
@@ -57,7 +57,7 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 
 | Item | Valor |
 |---|---|
-| Testes automáticos | 48 |
+| Testes automáticos | 49 |
 | Linhas de código (programa + testes) | ~3.100 |
 | Fases concluídas | 3 de 3 |
 | Decisões registradas (ADR) | 3 |
@@ -77,8 +77,8 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 | *Sem histórico, a receita teórica aparece com o aviso "ainda NÃO testada"* | *O mesmo nome nunca vira dois: aviso "parece com" embaixo do campo* |
 | ![Modo claro](docs/telas/06_claro.png) | ![Relatórios](docs/telas/07_relatorios.png) |
 | *Modo claro, escolhido por cada pessoa no botão sol/lua* | *Relatórios: indicadores, livro de receitas e defeitos por fornecedor* |
-| ![Fotos da chapa](docs/telas/08_fotos_chapa.png) | |
-| *Fotos da chapa na mesa, com a régua mostrando a flecha (desenhos fictícios)* | |
+| ![Fotos da chapa](docs/telas/08_fotos_chapa.png) | ![Como ajustar](docs/telas/09_guia.png) |
+| *Fotos da chapa na mesa, com a régua mostrando a flecha (desenhos fictícios)* | *Guia rápido "Como ajustar": escala, cascata, defeitos e regras de ouro* |
 
 ## ⚙️ Funcionalidades
 
@@ -89,6 +89,7 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 - 🔎 **Lista** com pesquisa sem ligar para acentos e filtro por máquina
 - ✍️ **Sugestões ao digitar** norma, fornecedor e operador, aviso "parece com" e grafia da maioria: o mesmo nome nunca vira dois
 - 🗑️ **Lixeira** com restauração · 💾 **Backup diário** automático (30 dias)
+- 📖 **Guia "Como ajustar"** dentro do programa: escala, cascata, defeito → o que fazer, regras de ouro
 - 📷 **Fotos da chapa** em cada registro (com cópia no backup diário)
 - 📊 **Relatórios**: tentativas até aprovar, livro de receitas aprovadas, defeitos por fornecedor
 - 📤 **Exportar para Excel** (todas as tentativas numa planilha)
