@@ -88,3 +88,29 @@ def test_relatorios_e_exportar(janela, tmp_path, monkeypatch):
     destino = tmp_path / "planilha.csv"
     assert janela.salvar_planilha(destino)
     assert "P-100" in destino.read_text(encoding="utf-8")
+
+
+def test_nome_parecido_avisa_e_pergunta(janela, monkeypatch):
+    _preencher(janela)
+    janela.salvar()  # grava "SAE 1020"
+    _preencher(janela)
+    janela.norma.setText("SAE 10201")
+    assert not janela.avisos_nome[janela.norma].isHidden()
+    assert "SAE 1020" in janela.avisos_nome[janela.norma].text()
+    perguntas = []
+    monkeypatch.setattr(janela, "confirmar_nomes_novos", lambda n: perguntas.append(n) or False)
+    janela.salvar()
+    assert perguntas and len(janela.repo.registros()) == 1  # voltou: não gravou
+
+
+def test_mesmo_nome_outra_grafia_fica_com_a_existente(janela):
+    _preencher(janela)
+    janela.fornecedor.setText("Usina Alfa / C-1")
+    janela.salvar()
+    _preencher(janela)
+    janela.norma.setText("sae-1020")
+    janela.fornecedor.setText("usina alfa / C-2")
+    assert janela.avisos_nome[janela.fornecedor].isHidden()  # corrida nova não é nome novo
+    janela.salvar()
+    novo = janela.repo.registros()[0]
+    assert (novo.norma, novo.fornecedor) == ("SAE 1020", "Usina Alfa / C-2")
