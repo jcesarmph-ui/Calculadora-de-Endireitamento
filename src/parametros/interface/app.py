@@ -2,6 +2,7 @@
 
 import ctypes
 import datetime
+import faulthandler
 import getpass
 import os
 import platform
@@ -35,6 +36,18 @@ def pasta_dados_padrao() -> Path:
     return Path(__file__).resolve().parents[3] / "dados"
 
 
+def _registrar_falhas(pasta: Path) -> None:
+    """Se o programa cair, o motivo fica em dados/erros.log (para investigar depois)."""
+    try:
+        pasta.mkdir(parents=True, exist_ok=True)
+        arquivo = open(pasta / "erros.log", "a", encoding="utf-8")  # noqa: SIM115 — fica aberto
+        arquivo.write(f"--- aberto em {datetime.datetime.now():%d/%m/%Y %H:%M} ---\n")
+        arquivo.flush()
+        faulthandler.enable(arquivo)
+    except OSError:
+        pass  # sem conseguir gravar o registro, o programa abre do mesmo jeito
+
+
 def main() -> int:
     if sys.platform == "win32":
         # Sem isso a barra de tarefas mostra o ícone do Python.
@@ -46,6 +59,7 @@ def main() -> int:
     app.installEventFilter(filtro)
     pasta = pasta_dados_padrao()
     banco = pasta / NOME_BANCO
+    _registrar_falhas(pasta)
     try:
         pasta.mkdir(parents=True, exist_ok=True)
         repositorio = Repositorio.abrir(banco)
@@ -58,13 +72,13 @@ def main() -> int:
     icone = recurso("icone_mg.png", pasta)
     if icone.is_file():
         app.setWindowIcon(QIcon(str(icone)))
-    # Quem está usando (para a trava de edição): usuário do Windows e nome do computador.
+    # Quem está usando (fica gravado como "quem salvou"): usuário do Windows e nome do PC.
     janela = JanelaPrincipal(repositorio, pasta, identidade=(getpass.getuser(), platform.node()))
     janela.showMaximized()
     # Conferência: com PARAMETROS_FOTO=<arquivo.png>, tira a foto da janela e fecha sozinho.
     foto = os.environ.get("PARAMETROS_FOTO")
     if foto:
-        def fotografar_e_sair() -> None:
+        def fotografar_e_sair(janela: JanelaPrincipal = janela) -> None:
             janela.grab().save(foto)
             janela.close()
         QTimer.singleShot(1500, fotografar_e_sair)
@@ -72,6 +86,11 @@ def main() -> int:
         return app.exec()
     finally:
         repositorio.fechar()
+        # Fecha o Qt em ordem: sem isso, às vezes o Windows acusava queda ao sair (2026-11-24).
+        janela.deleteLater()
+        del janela
+        app.processEvents()
+        app.shutdown()
 
 
 if __name__ == "__main__":
