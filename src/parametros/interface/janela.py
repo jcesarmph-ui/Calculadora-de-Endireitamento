@@ -46,6 +46,7 @@ from parametros.interface.estilo import CORES, aplicar_tema, estilo, tema_claro
 from parametros.interface.preferencias import gravar_tema
 from parametros.interface.recursos import recurso
 from parametros.interface.tema_icones import icone
+from parametros.regras import guia
 from parametros.regras.padronizacao import padronizar, parecidos
 from parametros.regras.relatorios import (
     defeitos_por_fornecedor,
@@ -181,6 +182,7 @@ class JanelaPrincipal(QMainWindow):
         for nome, icone_nome, pagina in (("Registro", "edit", self._aba_registro()),
                                          ("Registros salvos", "description", self._aba_lista()),
                                          ("Relatórios", "bar_chart", self._aba_relatorios()),
+                                         ("Como ajustar", "tune", self._aba_guia()),
                                          ("Lixeira", "delete", self._aba_lixeira())):
             indice = self.abas.addWidget(pagina)
             botao = QPushButton(nome, objectName="lateral", checkable=True)
@@ -266,6 +268,7 @@ class JanelaPrincipal(QMainWindow):
         self._pintar_logo()
         self._pintar_botao_tema()
         self._pintar_laterais()
+        self._pintar_avisos_guia()
         self.busca.removeAction(self.acao_lupa)
         self.acao_lupa = self.busca.addAction(icone("search", CORES["dica"]),
                                               QLineEdit.LeadingPosition)
@@ -553,6 +556,80 @@ class JanelaPrincipal(QMainWindow):
             return False
         QMessageBox.information(self, "Exportado", f"Planilha gravada em:\n{caminho}")
         return True
+
+    def _aba_guia(self) -> QWidget:
+        """Guia rápido para quem registra: escala, cascata, defeitos e regras de ouro."""
+        aba = QWidget()
+        layout = QVBoxLayout(aba)
+
+        def caixa_lista(titulo: str, itens: list[str], numerada: bool = False,
+                        rodape: str = "") -> QGroupBox:
+            caixa = QGroupBox(titulo)
+            lc = QVBoxLayout(caixa)
+            for n, texto in enumerate(itens, 1):
+                marca = f"{n}." if numerada else "•"
+                lc.addWidget(QLabel(f"{marca} {texto}", wordWrap=True,
+                                    textFormat=Qt.RichText))
+            if rodape:
+                lc.addWidget(QLabel(rodape, objectName="avisos", wordWrap=True))
+            lc.addStretch()
+            return caixa
+
+        # Faixa 1: escala | cascata | passo a passo (mesma altura e largura).
+        faixa = QHBoxLayout()
+        faixa.addWidget(caixa_lista("Escala de cada jogo",
+                                    [f"<b>{v}</b> — {t}" for v, t in guia.ESCALA]), 1)
+        faixa.addWidget(caixa_lista("Os 3 jogos em cascata",
+                                    [f"<b>{v}</b> — {t}" for v, t in guia.CASCATA],
+                                    rodape="⚠ " + guia.REGRA_CASCATA), 1)
+        faixa.addWidget(caixa_lista("Passo a passo", guia.PASSO_A_PASSO, numerada=True), 1)
+        layout.addLayout(faixa)
+
+        # Faixa 2: defeito → o que fazer, na largura toda (cada linha cabe sem quebrar).
+        caixa_def = QGroupBox("Defeito → o que fazer")
+        ld = QVBoxLayout(caixa_def)
+        tab = tabela(["Defeito", "Como reconhecer", "O que fazer no ajuste"])
+        tab.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        tab.setSelectionMode(QAbstractItemView.NoSelection)
+        tab.setWordWrap(True)
+        cab = tab.horizontalHeader()
+        cab.setSectionResizeMode(0, QHeaderView.ResizeToContents)
+        cab.setSectionResizeMode(1, QHeaderView.Stretch)
+        cab.setSectionResizeMode(2, QHeaderView.Stretch)
+        self.avisos_guia: list[QTableWidgetItem] = []
+        for defeito, reconhecer, fazer in guia.DEFEITOS:
+            self._linha(tab, [defeito, reconhecer, fazer])
+            if "NÃO corrigem" in fazer:  # os rolos não resolvem: cor de aviso (segue o tema)
+                self.avisos_guia.append(tab.item(tab.rowCount() - 1, 2))
+        self._pintar_avisos_guia()
+        ld.addWidget(tab)
+        layout.addWidget(caixa_def, 1)
+
+        # Faixa 3: regras de ouro | receitas teóricas (mesma altura).
+        faixa3 = QHBoxLayout()
+        faixa3.addWidget(caixa_lista("Regras de ouro", guia.REGRAS_DE_OURO), 1)
+        caixa_rec = QGroupBox("Receitas teóricas (ponto de partida)")
+        lr = QVBoxLayout(caixa_rec)
+        rec = tabela(["Material", "Jogo 1", "Jogo 2", "Jogo 3", "Velocidade"])
+        rec.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        rec.setSelectionMode(QAbstractItemView.NoSelection)
+        rec.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        for coluna in (0, 4):  # material e velocidade sempre inteiros
+            rec.horizontalHeader().setSectionResizeMode(coluna, QHeaderView.ResizeToContents)
+        for linha in guia.RECEITAS_TEORICAS:
+            self._linha(rec, list(linha))
+        rec.setFixedHeight(rec.horizontalHeader().height()
+                           + sum(rec.rowHeight(n) for n in range(rec.rowCount())) + 4)
+        lr.addWidget(rec)
+        lr.addWidget(QLabel("⚠ " + guia.AVISO_RECEITAS, objectName="avisos", wordWrap=True))
+        lr.addStretch()
+        faixa3.addWidget(caixa_rec, 1)
+        layout.addLayout(faixa3)
+        return aba
+
+    def _pintar_avisos_guia(self) -> None:
+        for item in getattr(self, "avisos_guia", []):
+            item.setForeground(QColor(CORES["aviso"]))
 
     def _aba_lixeira(self) -> QWidget:
         aba = QWidget()
