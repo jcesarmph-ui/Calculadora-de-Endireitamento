@@ -1,0 +1,73 @@
+"""Testes da janela em modo invisível (offscreen), com banco temporário e dados fictícios."""
+
+import os
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+import pytest  # noqa: E402
+from PySide6.QtWidgets import QApplication  # noqa: E402
+
+from parametros.dados.repositorio import Repositorio  # noqa: E402
+from parametros.interface.janela import JanelaPrincipal  # noqa: E402
+
+
+@pytest.fixture
+def janela(tmp_path):
+    _app = QApplication.instance() or QApplication([])
+    repo = Repositorio.abrir(tmp_path / "p.db")
+    j = JanelaPrincipal(repo, tmp_path)
+    yield j
+    j.close()
+    repo.fechar()
+
+
+def _preencher(j):
+    j.peca.setText("P-100")
+    j.maquina.setCurrentText("CT-04")
+    j.classe.setCurrentText("Aço carbono")
+    j.norma.setText("SAE 1020")
+    j.espessura.setText("2,00")
+    j.largura.setText("1000")
+    j.comprimento.setText("2500")
+
+
+def test_receita_teorica_aparece(janela):
+    _preencher(janela)
+    assert janela.receita.text() == "-5 / -2 / 0"
+    assert "NÃO testada" in janela.receita_origem.text()
+
+
+def test_salvar_sem_dados_mostra_erro(janela):
+    janela.salvar()
+    assert "Preencha" in janela.mensagens.text()
+    assert janela.repo.registros() == []
+
+
+def test_salvar_aprovada_e_virar_sugestao(janela):
+    _preencher(janela)
+    janela.aplicar_receita()
+    janela.tentativas.cellWidget(0, 7).setCurrentText("Aprovada (final)")
+    janela.salvar()
+    assert len(janela.repo.registros()) == 1 and janela.lista.rowCount() == 1
+    _preencher(janela)  # nova peça igual: agora a sugestão vem da peça aprovada
+    assert "P-100" in janela.receita_origem.text()
+
+
+def test_largura_acima_da_ct04(janela):
+    _preencher(janela)
+    janela.largura.setText("1500")
+    janela.salvar()
+    assert "Largura acima" in janela.mensagens.text()
+
+
+def test_abrir_da_lista_e_lixeira(janela):
+    _preencher(janela)
+    janela.salvar()
+    janela.abrir_da_lista(0, 0)
+    assert janela.peca.text() == "P-100" and janela.editando is not None
+    janela.lista.selectRow(0)
+    janela.mandar_para_lixeira()
+    assert janela.lista.rowCount() == 0 and janela.lixeira.rowCount() == 1
+    janela.lixeira.selectRow(0)
+    janela.restaurar()
+    assert janela.lista.rowCount() == 1
