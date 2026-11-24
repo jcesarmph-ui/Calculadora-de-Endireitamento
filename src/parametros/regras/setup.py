@@ -83,6 +83,10 @@ class Registro:
     data: str = ""  # aaaa-mm-dd
     tentativas: list[Tentativa] = field(default_factory=list)
     id: int | None = None
+    # Controle de "duas pessoas na mesma peça": sobe a cada gravação (ver Repositorio.salvar).
+    versao: int = 0
+    alterado_por: str = ""
+    alterado_em: str = ""
 
     def final(self) -> Tentativa | None:
         return next((t for t in self.tentativas if t.resultado == Resultado.APROVADA), None)

@@ -5,9 +5,9 @@
 ![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![PySide6](https://img.shields.io/badge/PySide6-Qt-41CD52?style=for-the-badge&logo=qt&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-rede-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
-![pytest](https://img.shields.io/badge/testes-51%20passando-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
+![pytest](https://img.shields.io/badge/testes-48%20passando-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 ![Claude Code](https://img.shields.io/badge/feito%20com-Claude%20Code-D97757?style=for-the-badge&logo=anthropic&logoColor=white)
-![Versão](https://img.shields.io/badge/versão-0.6.0-555555?style=for-the-badge)
+![Versão](https://img.shields.io/badge/versão-0.7.0-555555?style=for-the-badge)
 
 **Programa desktop que registra as tentativas de ajuste dos rolos endireitadores das linhas de
 corte transversal e *aprende* com elas: a cada chapa aprovada, sugere o ajuste certo para o
@@ -57,10 +57,10 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 
 | Item | Valor |
 |---|---|
-| Testes automáticos | 51 |
+| Testes automáticos | 48 |
 | Linhas de código (programa + testes) | ~3.100 |
 | Fases concluídas | 3 de 3 |
-| Decisões registradas (ADR) | 2 |
+| Decisões registradas (ADR) | 3 |
 
 ## 📸 Telas
 
@@ -73,8 +73,8 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 |---|---|
 | ![Avisos](docs/telas/02_avisos.png) | ![Lista](docs/telas/03_lista.png) |
 | *Erro em vermelho e avisos em amarelo, sem janelas pulando* | *Registros salvos com o parâmetro final de cada peça* |
-| ![Receita teórica](docs/telas/04_receita_teorica.png) | ![Modo consulta](docs/telas/05_consulta.png) |
-| *Sem histórico, a receita teórica aparece com o aviso "ainda NÃO testada"* | *Modo consulta: outra pessoa edita, aqui os campos ficam travados* |
+| ![Receita teórica](docs/telas/04_receita_teorica.png) | ![Nome parecido](docs/telas/05_parecido.png) |
+| *Sem histórico, a receita teórica aparece com o aviso "ainda NÃO testada"* | *O mesmo nome nunca vira dois: aviso "parece com" embaixo do campo* |
 | ![Modo claro](docs/telas/06_claro.png) | ![Relatórios](docs/telas/07_relatorios.png) |
 | *Modo claro, escolhido por cada pessoa no botão sol/lua* | *Relatórios: indicadores, livro de receitas e defeitos por fornecedor* |
 | ![Fotos da chapa](docs/telas/08_fotos_chapa.png) | |
@@ -92,7 +92,7 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 - 📷 **Fotos da chapa** em cada registro (com cópia no backup diário)
 - 📊 **Relatórios**: tentativas até aprovar, livro de receitas aprovadas, defeitos por fornecedor
 - 📤 **Exportar para Excel** (todas as tentativas numa planilha)
-- 🔒 **Trava de edição em rede**: quem abre primeiro edita, os outros consultam e podem pedir a edição
+- 👥 **Uso em rede sem bloqueio**: todos editam; se duas pessoas salvarem a mesma peça, o programa avisa quem salvou e pergunta o que fazer
 - 🌗 **Modo escuro "Petróleo Noturno" e claro "Petróleo em Cartões"**, escolhido por cada pessoa
 - 📅 Calendário no campo de data · executável que abre rápido a partir da pasta da rede
 
@@ -183,7 +183,7 @@ erDiagram
 
 **Roteiro**
 - [x] **Fase 1:** registro, tentativas, receita sugerida, conferência, lista, Lixeira, backup
-- [x] **Fase 2:** trava de edição para uso em rede, modo claro/escuro, executável
+- [x] **Fase 2:** uso em rede, modo claro/escuro, executável (a trava do programa inteiro virou aviso por peça na 0.7.0)
 - [x] **Visual próprio:** paleta e layout escolhidos entre 4 propostas
 - [x] **Fase 3:** relatórios (receitas por máquina e material, defeitos por fornecedor) e exportação para Excel
 
@@ -200,8 +200,8 @@ computador. Ela foi substituída pelo programa desktop (ver
 
 ```
 src/parametros/
-├── regras/      validação, sugestão de receita, relatórios e trava (sem tela)
-├── dados/       banco SQLite, trava de edição e backup diário
+├── regras/      validação, sugestão de receita, relatórios e nomes (sem tela)
+├── dados/       banco SQLite (versão por peça), fotos e backup diário
 ├── interface/   janela, estilo, temas e ícones
 └── lancador.py  abre rápido a partir da pasta da rede
 empacotamento/   geração do executável
