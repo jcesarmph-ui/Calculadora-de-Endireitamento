@@ -14,6 +14,7 @@ from PySide6.QtGui import QColor, QImage, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
+    QButtonGroup,
     QComboBox,
     QDateEdit,
     QGridLayout,
@@ -25,9 +26,9 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMessageBox,
     QPushButton,
+    QStackedWidget,
     QTableWidget,
     QTableWidgetItem,
-    QTabWidget,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -166,12 +167,44 @@ class JanelaPrincipal(QMainWindow):
         central = QWidget(objectName="central")
         self.setCentralWidget(central)
         geral = QVBoxLayout(central)
-        geral.addLayout(self._cabecalho())
-        self.abas = QTabWidget()
-        self.abas.addTab(self._aba_registro(), "Registro")
-        self.abas.addTab(self._aba_lista(), "Registros salvos")
-        self.abas.addTab(self._aba_lixeira(), "Lixeira")
-        geral.addWidget(self.abas, 1)
+        geral.setContentsMargins(0, 0, 0, 0)
+        geral.setSpacing(0)
+        faixa = QWidget(objectName="faixa_cabecalho")
+        faixa.setAttribute(Qt.WA_StyledBackground)
+        faixa.setLayout(self._cabecalho())
+        geral.addWidget(faixa)
+        # Layout "Painel": barra lateral à esquerda no lugar das abas (escolha de 2026-11-24).
+        corpo = QHBoxLayout()
+        corpo.setSpacing(0)
+        barra = QWidget(objectName="barra_lateral")
+        barra.setAttribute(Qt.WA_StyledBackground)
+        barra.setFixedWidth(250)
+        lateral = QVBoxLayout(barra)
+        lateral.setContentsMargins(0, 12, 0, 12)
+        lateral.setSpacing(2)
+        self.abas = QStackedWidget(objectName="pagina")
+        self.botoes_laterais: list[tuple[QPushButton, str]] = []
+        grupo = QButtonGroup(self)
+        for nome, icone_nome, pagina in (("Registro", "edit", self._aba_registro()),
+                                         ("Registros salvos", "description", self._aba_lista()),
+                                         ("Lixeira", "delete", self._aba_lixeira())):
+            indice = self.abas.addWidget(pagina)
+            botao = QPushButton(nome, objectName="lateral", checkable=True)
+            botao.setIconSize(QSize(22, 22))
+            botao.clicked.connect(lambda _=False, i=indice: self.abas.setCurrentIndex(i))
+            grupo.addButton(botao)
+            lateral.addWidget(botao)
+            self.botoes_laterais.append((botao, icone_nome))
+        lateral.addStretch()
+        self.abas.currentChanged.connect(self._marcar_lateral)
+        self._pintar_laterais()
+        self.botoes_laterais[0][0].setChecked(True)
+        corpo.addWidget(barra)
+        conteudo = QVBoxLayout()
+        conteudo.setContentsMargins(12, 8, 12, 12)
+        conteudo.addWidget(self.abas)
+        corpo.addLayout(conteudo, 1)
+        geral.addLayout(corpo, 1)
 
         self.recarregar()
         self.limpar()
@@ -191,6 +224,7 @@ class JanelaPrincipal(QMainWindow):
     def _cabecalho(self) -> QGridLayout:
         """Logo à esquerda, título no centro; à direita, sol/lua + modo (em cima) e a versão."""
         grade = QGridLayout()
+        grade.setContentsMargins(16, 8, 16, 8)
         self.logo = QLabel()
         self._pintar_logo()
         grade.addWidget(self.logo, 0, 0, 2, 1, Qt.AlignLeft | Qt.AlignVCenter)
@@ -231,6 +265,13 @@ class JanelaPrincipal(QMainWindow):
         self.botao_tema.setToolTip("Mudar para modo escuro" if claro
                                    else "Mudar para modo claro")
 
+    def _pintar_laterais(self) -> None:
+        for botao, nome in self.botoes_laterais:
+            botao.setIcon(icone(nome, CORES["titulo"]))
+
+    def _marcar_lateral(self, indice: int) -> None:
+        self.botoes_laterais[indice][0].setChecked(True)
+
     def _pintar_cadeado(self) -> None:
         self.cadeado.setPixmap(pixmap("lock_open" if self._pode_editar else "lock",
                                       CORES["titulo"], 16))
@@ -244,6 +285,7 @@ class JanelaPrincipal(QMainWindow):
         self._pintar_logo()
         self._pintar_botao_tema()
         self._pintar_cadeado()
+        self._pintar_laterais()
         self.busca.removeAction(self.acao_lupa)
         self.acao_lupa = self.busca.addAction(icone("search", CORES["dica"]),
                                               QLineEdit.LeadingPosition)
@@ -288,6 +330,7 @@ class JanelaPrincipal(QMainWindow):
         caixa_receita = QGroupBox("Receita sugerida (J1 / J2 / J3)")
         lr = QVBoxLayout(caixa_receita)
         self.receita = QLabel("—", objectName="receita", alignment=Qt.AlignCenter)
+        self.receita.setWordWrap(False)  # J1 / J2 / J3 sempre numa linha só
         self.receita_vel = QLabel(alignment=Qt.AlignCenter)
         self.receita_origem = QLabel(objectName="dica", alignment=Qt.AlignCenter, wordWrap=True)
         self.usar_receita = QPushButton("Usar na tentativa")
@@ -300,6 +343,8 @@ class JanelaPrincipal(QMainWindow):
         lr.addStretch()
         lr.addWidget(self.usar_receita, alignment=Qt.AlignCenter)
 
+        # A caixa da receita nunca fica mais estreita que o pior caso, para não quebrar a linha.
+        caixa_receita.setMinimumWidth(self._largura_receita() + 60)
         faixa.addWidget(caixa_dados, 3)
         faixa.addWidget(caixa_receita, 1)
         layout.addLayout(faixa)
@@ -346,6 +391,18 @@ class JanelaPrincipal(QMainWindow):
             campo.textChanged.connect(self.atualizar)
         return aba
 
+    @staticmethod
+    def _largura_receita() -> int:
+        """Largura de "-10 / -10 / -10" na letra da receita (34pt, seminegrito)."""
+        from PySide6.QtGui import QFont, QFontMetrics
+
+        from parametros.interface.estilo import FONTE
+
+        fonte = QFont(FONTE)
+        fonte.setPointSize(34)
+        fonte.setWeight(QFont.DemiBold)
+        return QFontMetrics(fonte).horizontalAdvance("-10 / -10 / -10")
+
     def _aba_lista(self) -> QWidget:
         aba = QWidget()
         layout = QVBoxLayout(aba)
@@ -362,6 +419,7 @@ class JanelaPrincipal(QMainWindow):
         layout.addWidget(QLabel("Clique numa linha para abrir o registro.", objectName="dica"))
         self.lista = tabela(COLUNAS_LISTA, clicavel=True)
         self.lista.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.lista.horizontalHeader().setSectionResizeMode(5, QHeaderView.ResizeToContents)
         self.lista.cellClicked.connect(self.abrir_da_lista)
         layout.addWidget(self.lista, 1)
         rodape = QHBoxLayout()
@@ -380,6 +438,7 @@ class JanelaPrincipal(QMainWindow):
                                 objectName="dica"))
         self.lixeira = tabela(COLUNAS_LISTA, clicavel=True)
         self.lixeira.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.lixeira.horizontalHeader().setSectionResizeMode(5, QHeaderView.ResizeToContents)
         layout.addWidget(self.lixeira, 1)
         botoes = QHBoxLayout()
         botoes.addStretch()

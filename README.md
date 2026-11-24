@@ -7,7 +7,7 @@
 ![SQLite](https://img.shields.io/badge/SQLite-rede-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
 ![pytest](https://img.shields.io/badge/testes-32%20passando-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 ![Claude Code](https://img.shields.io/badge/feito%20com-Claude%20Code-D97757?style=for-the-badge&logo=anthropic&logoColor=white)
-![Versão](https://img.shields.io/badge/versão-0.2.0-555555?style=for-the-badge)
+![Versão](https://img.shields.io/badge/versão-0.3.0-555555?style=for-the-badge)
 
 **Programa desktop que registra as tentativas de ajuste dos rolos endireitadores das linhas de
 corte transversal e *aprende* com elas: a cada chapa aprovada, sugere o ajuste certo para o
@@ -88,7 +88,7 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 - ✍️ **Sugestões ao digitar** norma, fornecedor e operador, para o mesmo nome não virar dois
 - 🗑️ **Lixeira** com restauração · 💾 **Backup diário** automático (30 dias)
 - 🔒 **Trava de edição em rede**: quem abre primeiro edita, os outros consultam e podem pedir a edição
-- 🌗 **Modo claro e escuro**, escolhido por cada pessoa
+- 🌗 **Modo escuro "Aço Escovado" e claro "Petróleo"**, escolhido por cada pessoa
 - 📅 Calendário no campo de data · executável que abre rápido a partir da pasta da rede
 
 ## 🧠 Como a sugestão funciona
@@ -133,7 +133,7 @@ repositório, então dá para trocar no futuro sem mexer no resto.
 | Tecnologia | Aplicação no projeto |
 |---|---|
 | Python 3.12+ | Linguagem do programa |
-| PySide6 (Qt) | Janela, tabelas, abas, tema escuro |
+| PySide6 (Qt) | Janela com barra lateral, tabelas, temas próprios (Aço Escovado / Petróleo) |
 | SQLite | Banco único na rede (journal tradicional, sem WAL) |
 | pytest | Testes das regras, do banco e da janela (modo invisível) |
 | ruff | Revisão automática do código |
@@ -179,6 +179,7 @@ erDiagram
 **Roteiro**
 - [x] **Fase 1:** registro, tentativas, receita sugerida, conferência, lista, Lixeira, backup
 - [x] **Fase 2:** trava de edição para uso em rede, modo claro/escuro, executável
+- [x] **Visual próprio:** paleta e layout escolhidos entre 4 propostas
 - [ ] **Fase 3:** relatórios (receitas por máquina e material, defeitos por fornecedor)
 
 <details>

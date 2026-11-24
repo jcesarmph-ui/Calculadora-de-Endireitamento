@@ -129,6 +129,6 @@ def test_trocar_tema(janelas):
 
     estilo.aplicar_tema("escuro")
     ja.trocar_tema()
-    assert estilo.tema_claro() and estilo.CORES["fundo"] == "#c9c9c9"
+    assert estilo.tema_claro() and estilo.CORES["fundo"] == "#d7e6e5"  # Petróleo em Cartões
     ja.trocar_tema()
     assert not estilo.tema_claro()
