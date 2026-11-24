@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QButtonGroup,
     QComboBox,
     QDateEdit,
+    QFileDialog,
     QGridLayout,
     QGroupBox,
     QHBoxLayout,
@@ -41,6 +42,12 @@ from parametros.interface.estilo import CORES, aplicar_tema, estilo, tema_claro
 from parametros.interface.preferencias import gravar_tema
 from parametros.interface.recursos import recurso
 from parametros.interface.tema_icones import icone, pixmap
+from parametros.regras.relatorios import (
+    defeitos_por_fornecedor,
+    indicadores,
+    receitas_aprovadas,
+    texto_csv,
+)
 from parametros.regras.setup import (
     DEFEITOS,
     ESCALA_MAX,
@@ -66,6 +73,8 @@ from parametros.regras.trava import (
 TITULO = "CALCULADORA DE PARÂMETROS – ENDIREITAMENTO"
 COLUNAS_TENTATIVAS = ["Nº", "Jogo 1", "Jogo 2", "Jogo 3", "Velocidade", "Defeito observado",
                       "Flecha (mm)", "Resultado", "Observação"]
+# Nome curto da classe nas tabelas de relatório (o nome inteiro não cabe na coluna).
+CLASSE_CURTA = {Classe.CARBONO.value: "Carbono", Classe.ARBL.value: "ARBL"}
 COLUNAS_LISTA = ["Data", "Peça", "Máquina", "Classe", "Norma", "Esp. × Larg. × Comp. (mm)",
                  "Tentativas", "Parâmetro final"]
 
@@ -187,6 +196,7 @@ class JanelaPrincipal(QMainWindow):
         grupo = QButtonGroup(self)
         for nome, icone_nome, pagina in (("Registro", "edit", self._aba_registro()),
                                          ("Registros salvos", "description", self._aba_lista()),
+                                         ("Relatórios", "bar_chart", self._aba_relatorios()),
                                          ("Lixeira", "delete", self._aba_lixeira())):
             indice = self.abas.addWidget(pagina)
             botao = QPushButton(nome, objectName="lateral", checkable=True)
@@ -197,6 +207,7 @@ class JanelaPrincipal(QMainWindow):
             self.botoes_laterais.append((botao, icone_nome))
         lateral.addStretch()
         self.abas.currentChanged.connect(self._marcar_lateral)
+        self.indice_lixeira = self.abas.count() - 1
         self._pintar_laterais()
         self.botoes_laterais[0][0].setChecked(True)
         corpo.addWidget(barra)
@@ -268,6 +279,8 @@ class JanelaPrincipal(QMainWindow):
     def _pintar_laterais(self) -> None:
         for botao, nome in self.botoes_laterais:
             botao.setIcon(icone(nome, CORES["titulo"]))
+        if hasattr(self, "botao_exportar"):
+            self.botao_exportar.setIcon(icone("download", CORES["titulo"]))
 
     def _marcar_lateral(self, indice: int) -> None:
         self.botoes_laterais[indice][0].setChecked(True)
@@ -430,6 +443,115 @@ class JanelaPrincipal(QMainWindow):
         rodape.addWidget(self.botao_lixo)
         layout.addLayout(rodape)
         return aba
+
+    def _aba_relatorios(self) -> QWidget:
+        aba = QWidget()
+        layout = QVBoxLayout(aba)
+        topo = QHBoxLayout()
+        topo.addWidget(QLabel("Relatórios calculados com todos os registros salvos.",
+                              objectName="dica"), 1)
+        self.filtro_relatorio = combo(["Todas as máquinas"] + list(MAQUINAS))
+        self.filtro_relatorio.currentTextChanged.connect(self.mostrar_relatorios)
+        topo.addWidget(self.filtro_relatorio)
+        layout.addLayout(topo)
+        # Faixa 1: quatro indicadores do mesmo tamanho.
+        faixa = QHBoxLayout()
+        self.indicadores: dict[str, QLabel] = {}
+        for chave, titulo, dica in (
+                ("registros", "Registros", "Peças registradas"),
+                ("aprovados", "Aprovados", "Peças com uma tentativa \"Aprovada (final)\""),
+                ("andamento", "Em andamento", "Peças ainda sem tentativa aprovada"),
+                ("media", "Tentativas até aprovar",
+                 "Média de tentativas até a aprovada. Quanto menor, melhor: mostra se a "
+                 "receita sugerida está acertando")):
+            caixa = QGroupBox(titulo)
+            caixa.setToolTip(dica)
+            lc = QVBoxLayout(caixa)
+            valor = QLabel("—", objectName="receita", alignment=Qt.AlignCenter)
+            lc.addWidget(valor)
+            self.indicadores[chave] = valor
+            faixa.addWidget(caixa, 1)
+        layout.addLayout(faixa)
+        # Faixa 2: livro de receitas | defeitos (mesma altura e largura).
+        faixa2 = QHBoxLayout()
+        caixa_rec = QGroupBox("Receitas aprovadas")
+        lr = QVBoxLayout(caixa_rec)
+        self.tabela_receitas = tabela(["Máquina", "Classe", "Norma", "Esp. (mm)",
+                                       "Receita J1 / J2 / J3", "Velocidade", "Peça", "Data",
+                                       "Tentativas"])
+        self.tabela_receitas.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.tabela_receitas.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.tabela_receitas.horizontalHeader().setSectionResizeMode(
+            4, QHeaderView.ResizeToContents)
+        lr.addWidget(self.tabela_receitas)
+        caixa_def = QGroupBox("Defeitos mais frequentes por fornecedor")
+        ld = QVBoxLayout(caixa_def)
+        ld.addWidget(QLabel("Conta cada tentativa com defeito (\"Plana / OK\" não entra). Ajuda "
+                            "a mostrar ao fornecedor o que mais aparece.", objectName="dica",
+                            wordWrap=True))
+        self.tabela_defeitos = tabela(["Fornecedor", "Defeito observado", "Vezes"])
+        self.tabela_defeitos.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        cab = self.tabela_defeitos.horizontalHeader()
+        cab.setSectionResizeMode(QHeaderView.Stretch)
+        cab.setSectionResizeMode(2, QHeaderView.ResizeToContents)
+        ld.addWidget(self.tabela_defeitos)
+        faixa2.addWidget(caixa_rec, 3)
+        faixa2.addWidget(caixa_def, 2)
+        layout.addLayout(faixa2, 1)
+        rodape = QHBoxLayout()
+        rodape.addStretch()
+        exportar = QPushButton("Exportar para Excel")
+        exportar.setToolTip("Gera uma planilha com todas as tentativas de todos os registros")
+        exportar.setIconSize(QSize(22, 22))
+        self.botao_exportar = exportar
+        exportar.clicked.connect(self.exportar_excel)
+        rodape.addWidget(exportar)
+        layout.addLayout(rodape)
+        return aba
+
+    def mostrar_relatorios(self) -> None:
+        maq = self.filtro_relatorio.currentText()
+        dados = [r for r in self.historico if maq not in MAQUINAS or r.maquina == maq]
+        ind = indicadores(dados)
+        self.indicadores["registros"].setText(str(ind.registros))
+        self.indicadores["aprovados"].setText(str(ind.aprovados))
+        self.indicadores["andamento"].setText(str(ind.em_andamento))
+        self.indicadores["media"].setText("—" if ind.media_tentativas is None
+                                          else f"{ind.media_tentativas:.1f}".replace(".", ","))
+        self.tabela_receitas.setRowCount(0)
+        for x in receitas_aprovadas(dados):
+            self._linha(self.tabela_receitas, [
+                x.maquina, CLASSE_CURTA.get(x.classe, x.classe), x.norma,
+                texto_numero(x.espessura), x.receita,
+                x.velocidade or "—", x.peca, data_br(x.data), str(x.tentativas)])
+        self.tabela_defeitos.setRowCount(0)
+        for forn, defeito, vezes in defeitos_por_fornecedor(dados):
+            self._linha(self.tabela_defeitos, [forn, defeito, str(vezes)])
+
+    @staticmethod
+    def _linha(tab: QTableWidget, textos: list[str]) -> None:
+        n = tab.rowCount()
+        tab.insertRow(n)
+        for c, texto in enumerate(textos):
+            tab.setItem(n, c, QTableWidgetItem(texto))
+
+    def exportar_excel(self) -> None:
+        sugestao = str(Path.home() / "Documents" /
+                       f"endireitamento_{datetime.date.today().isoformat()}.csv")
+        caminho, _ = QFileDialog.getSaveFileName(self, "Exportar para Excel", sugestao,
+                                                 "Planilha (*.csv)")
+        if caminho:
+            self.salvar_planilha(Path(caminho))
+
+    def salvar_planilha(self, caminho: Path) -> bool:
+        try:
+            caminho.write_text(texto_csv(self.historico), encoding="utf-8")
+        except OSError as erro:
+            QMessageBox.warning(self, "Não foi exportado",
+                                f"Não consegui gravar o arquivo:\n{erro}")
+            return False
+        QMessageBox.information(self, "Exportado", f"Planilha gravada em:\n{caminho}")
+        return True
 
     def _aba_lixeira(self) -> QWidget:
         aba = QWidget()
@@ -606,6 +728,7 @@ class JanelaPrincipal(QMainWindow):
                             (self.operador, "operador")):
             campo.definir_nomes(self.repo.nomes_usados(nome))
         self.mostrar_lista()
+        self.mostrar_relatorios()
         self._encher(self.lixeira, self.repo.registros(lixeira=True))
 
     def _filtrados(self) -> list[Registro]:
