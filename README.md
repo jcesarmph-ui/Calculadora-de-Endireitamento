@@ -5,9 +5,9 @@
 ![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![PySide6](https://img.shields.io/badge/PySide6-Qt-41CD52?style=for-the-badge&logo=qt&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-rede-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
-![pytest](https://img.shields.io/badge/testes-44%20passando-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
+![pytest](https://img.shields.io/badge/testes-51%20passando-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 ![Claude Code](https://img.shields.io/badge/feito%20com-Claude%20Code-D97757?style=for-the-badge&logo=anthropic&logoColor=white)
-![Versão](https://img.shields.io/badge/versão-0.5.0-555555?style=for-the-badge)
+![Versão](https://img.shields.io/badge/versão-0.6.0-555555?style=for-the-badge)
 
 **Programa desktop que registra as tentativas de ajuste dos rolos endireitadores das linhas de
 corte transversal e *aprende* com elas: a cada chapa aprovada, sugere o ajuste certo para o
@@ -57,8 +57,8 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 
 | Item | Valor |
 |---|---|
-| Testes automáticos | 44 |
-| Linhas de código (programa + testes) | ~2.600 |
+| Testes automáticos | 51 |
+| Linhas de código (programa + testes) | ~3.100 |
 | Fases concluídas | 3 de 3 |
 | Decisões registradas (ADR) | 2 |
 
@@ -77,6 +77,8 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 | *Sem histórico, a receita teórica aparece com o aviso "ainda NÃO testada"* | *Modo consulta: outra pessoa edita, aqui os campos ficam travados* |
 | ![Modo claro](docs/telas/06_claro.png) | ![Relatórios](docs/telas/07_relatorios.png) |
 | *Modo claro, escolhido por cada pessoa no botão sol/lua* | *Relatórios: indicadores, livro de receitas e defeitos por fornecedor* |
+| ![Fotos da chapa](docs/telas/08_fotos_chapa.png) | |
+| *Fotos da chapa na mesa, com a régua mostrando a flecha (desenhos fictícios)* | |
 
 ## ⚙️ Funcionalidades
 
@@ -87,6 +89,7 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 - 🔎 **Lista** com pesquisa sem ligar para acentos e filtro por máquina
 - ✍️ **Sugestões ao digitar** norma, fornecedor e operador, aviso "parece com" e grafia da maioria: o mesmo nome nunca vira dois
 - 🗑️ **Lixeira** com restauração · 💾 **Backup diário** automático (30 dias)
+- 📷 **Fotos da chapa** em cada registro (com cópia no backup diário)
 - 📊 **Relatórios**: tentativas até aprovar, livro de receitas aprovadas, defeitos por fornecedor
 - 📤 **Exportar para Excel** (todas as tentativas numa planilha)
 - 🔒 **Trava de edição em rede**: quem abre primeiro edita, os outros consultam e podem pedir a edição
