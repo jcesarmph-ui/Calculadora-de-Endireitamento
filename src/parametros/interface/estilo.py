@@ -1,0 +1,78 @@
+"""Tema e cores — o mesmo padrão visual de todos os programas da MG.
+
+Fundo preto, contornos e títulos brancos; vermelho só no botão principal e em erros;
+amarelo em avisos; verde no que está certo. (Modo claro fica para a Fase 2.)
+"""
+
+CORES = {
+    "fundo": "#000000", "caixa": "#0a0a0a", "campo": "#161616", "campo_borda": "#3a3a3a",
+    "borda": "#e0e0e0", "titulo": "#ffffff", "selecao": "#424242", "botao": "#c62828",
+    "botao_mouse": "#e53935", "mouse": "#2e2e2e", "mouse_tabela": "#1e1e1e",
+    "certo": "#43a047", "aviso": "#ffd54f", "erro": "#ef5350", "texto": "#f0f0f0",
+    "texto_campo": "#ffffff", "dica": "#9e9e9e", "desativado": "#6e6e6e",
+}
+
+FAIXA_VERDE = ("#1b5e20", "#e8f5e9")
+FAIXA_AMARELA = ("#ffd54f", "#000000")
+
+ESTILO = """
+QWidget {{ font-size: 13pt; color: {texto}; font-family: "Segoe UI"; }}
+QMainWindow, #central {{ background: {fundo}; }}
+QDialog, QMessageBox {{ background: {caixa}; }}
+QGroupBox {{ font-weight: bold; background: {caixa}; border: 1px solid {borda};
+             border-radius: 6px; margin-top: 12px; padding: 10px 8px 6px 8px; }}
+QGroupBox::title {{ subcontrol-origin: margin; left: 10px; padding: 0 4px; color: {titulo}; }}
+QGroupBox QLabel {{ font-weight: normal; }}
+QLineEdit, QComboBox, QDateEdit {{ background: {campo}; border: 1px solid {campo_borda};
+    border-radius: 4px; padding: 6px; color: {texto_campo};
+    selection-background-color: {selecao}; }}
+QLineEdit:focus, QComboBox:focus, QDateEdit:focus {{ border: 1px solid {borda}; }}
+QLineEdit:read-only {{ color: {dica}; }}
+QComboBox:hover {{ background: {mouse}; }}
+QComboBox QAbstractItemView {{ background: {campo}; color: {texto};
+    selection-background-color: {selecao}; }}
+QListView#sugestoes {{ background: {campo}; color: {texto}; border: 1px solid {borda};
+    selection-background-color: {selecao}; }}
+QPushButton {{ background: {campo}; border: 1px solid {borda}; border-radius: 6px;
+               padding: 8px 14px; }}
+QPushButton:hover:enabled {{ background: {mouse}; }}
+QPushButton:disabled {{ color: {desativado}; border: 1px solid {campo_borda}; }}
+QCalendarWidget QWidget {{ alternate-background-color: {campo}; }}
+QCalendarWidget QAbstractItemView {{ background: {campo}; color: {texto};
+    selection-background-color: {selecao}; }}
+QCalendarWidget QToolButton {{ color: {titulo}; background: transparent; font-weight: bold; }}
+QCalendarWidget #qt_calendar_navigationbar {{ background: {caixa}; }}
+QToolTip {{ background: {campo}; color: {texto}; border: 1px solid {borda}; }}
+QTabWidget::pane {{ border: 1px solid {borda}; border-radius: 6px; background: {caixa};
+                    top: -1px; }}
+QTabBar::tab {{ background: {campo}; border: 1px solid {campo_borda}; padding: 8px 22px;
+                margin-right: 4px; border-top-left-radius: 6px; border-top-right-radius: 6px; }}
+QTabBar::tab:hover:!selected {{ background: {mouse}; }}
+QTabBar::tab:selected {{ background: {caixa}; border: 1px solid {borda}; border-bottom: none;
+                         font-weight: bold; color: {titulo}; }}
+QTableWidget {{ background: {caixa}; gridline-color: {campo_borda}; border: none;
+                selection-background-color: {selecao}; selection-color: #ffffff; }}
+QTableWidget[clicavel="true"]::item:hover {{ background: {mouse_tabela}; }}
+QHeaderView::section {{ background: {campo}; color: {titulo}; font-weight: bold; padding: 6px;
+                        border: none; border-right: 1px solid {campo_borda};
+                        border-bottom: 1px solid {borda}; }}
+QTableCornerButton::section {{ background: {campo}; border: none; }}
+QScrollBar:vertical {{ background: {caixa}; width: 14px; }}
+QScrollBar::handle:vertical {{ background: {campo_borda}; border-radius: 6px; min-height: 30px; }}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0px; }}
+#titulo {{ font-size: 22pt; font-weight: bold; letter-spacing: 3px; color: {titulo}; }}
+#versao {{ color: {dica}; font-size: 10pt; }}
+#principal {{ background: {botao}; color: #ffffff; border: none; font-size: 20pt;
+              font-weight: bold; letter-spacing: 4px; padding: 10px 40px; }}
+#principal:hover {{ background: {botao_mouse}; }}
+#receita {{ font-size: 28pt; font-weight: bold; color: {titulo}; }}
+#receita_testada {{ font-size: 28pt; font-weight: bold; color: {certo}; }}
+#dica {{ color: {dica}; font-style: italic; }}
+#avisos {{ color: {aviso}; }}
+#erro {{ color: {erro}; }}
+#certo {{ color: {certo}; }}
+"""
+
+
+def estilo() -> str:
+    return ESTILO.format(**CORES)
