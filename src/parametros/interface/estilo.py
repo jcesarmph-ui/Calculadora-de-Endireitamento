@@ -53,6 +53,12 @@ QLineEdit, QComboBox, QDateEdit {{ background: {campo}; border: 1px solid {campo
 QLineEdit:focus, QComboBox:focus, QDateEdit:focus {{ border: 1px solid {destaque}; }}
 QLineEdit:read-only {{ color: {dica}; }}
 QComboBox:hover {{ background: {mouse}; }}
+/* Seta moderna (Material Symbols "expand_more") no lugar da setinha antiga do Windows. */
+QComboBox::drop-down {{ subcontrol-origin: padding; subcontrol-position: center right;
+    width: 32px; border: none; background: transparent; }}
+QComboBox::down-arrow {{ image: url({seta}); width: 22px; height: 22px; }}
+QComboBox::down-arrow:on {{ top: 1px; }}
+QComboBox::down-arrow:disabled {{ image: url({seta_desativada}); }}
 QComboBox QAbstractItemView {{ background: {campo}; color: {texto};
     selection-background-color: {selecao}; selection-color: {selecao_texto}; }}
 QListView#sugestoes {{ background: {campo}; color: {texto}; border: 1px solid {borda};
@@ -128,4 +134,6 @@ def tema_claro() -> bool:
 
 def estilo() -> str:
     return ESTILO.format(**CORES, fonte=FONTE,
-                         calendario=arquivo_do_icone("calendar_month", CORES["titulo"]))
+                         calendario=arquivo_do_icone("calendar_month", CORES["titulo"]),
+                         seta=arquivo_do_icone("expand_more", CORES["titulo"]),
+                         seta_desativada=arquivo_do_icone("expand_more", CORES["desativado"]))
