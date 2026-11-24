@@ -67,3 +67,15 @@ def test_backup_diario(tmp_path):
     for n in range(2, 6):
         fazer_backup_diario(banco, dia + datetime.timedelta(days=n), manter=3)
     assert len(list((tmp_path / "backup").glob("*.db"))) == 3
+
+
+def test_backup_espelha_fotos_novas(tmp_path):
+    from parametros.dados.backup import espelhar_fotos
+
+    (tmp_path / "fotos_chapas" / "3").mkdir(parents=True)
+    (tmp_path / "fotos_chapas" / "3" / "001_a.png").write_bytes(b"x")
+    (tmp_path / "fotos_chapas" / "_removidas").mkdir()
+    (tmp_path / "fotos_chapas" / "_removidas" / "velha.png").write_bytes(b"x")
+    assert espelhar_fotos(tmp_path) == 1
+    assert espelhar_fotos(tmp_path) == 0  # já copiada: não repete
+    assert (tmp_path / "backup" / "fotos_chapas" / "3" / "001_a.png").is_file()

@@ -114,3 +114,28 @@ def test_mesmo_nome_outra_grafia_fica_com_a_existente(janela):
     janela.salvar()
     novo = janela.repo.registros()[0]
     assert (novo.norma, novo.fornecedor) == ("SAE 1020", "Usina Alfa / C-2")
+
+
+def test_fotos_antes_e_depois_de_salvar(janela, tmp_path):
+    from PySide6.QtGui import QColor, QPixmap
+
+    imagem = QPixmap(40, 30)
+    imagem.fill(QColor("#888888"))
+    arquivo = tmp_path / "chapa.png"
+    imagem.save(str(arquivo))
+    _preencher(janela)
+    janela.receber_fotos([arquivo])  # registro novo: fica pendente
+    assert janela.lista_fotos.count() == 1 and janela.tem_alteracao()
+    janela.salvar()
+    rid = janela.repo.registros()[0].id
+    assert len(janela.fotos.listar(rid)) == 1  # copiada ao salvar
+    janela.abrir_da_lista(0, 0)
+    assert janela.lista_fotos.count() == 1
+    janela.lista_fotos.setCurrentRow(0)
+    janela.remover_foto()
+    assert janela.fotos.listar(rid) == []
+
+
+def test_consulta_esconde_botoes_de_foto(janela):
+    janela.definir_edicao(False)
+    assert janela.botao_add_foto.isHidden() and janela.botao_rem_foto.isHidden()

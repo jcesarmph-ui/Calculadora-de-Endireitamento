@@ -9,8 +9,8 @@ e campos travados, dados se atualizando sozinhos. Clicar nesse texto pede a edi�
 import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QDate, QEvent, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QImage, QPixmap
+from PySide6.QtCore import QDate, QEvent, QSize, Qt, QTimer, QUrl, Signal
+from PySide6.QtGui import QColor, QDesktopServices, QIcon, QImage, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -24,6 +24,9 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QLabel,
     QLineEdit,
+    QListView,
+    QListWidget,
+    QListWidgetItem,
     QMainWindow,
     QMessageBox,
     QPushButton,
@@ -36,6 +39,8 @@ from PySide6.QtWidgets import (
 )
 
 from parametros import __version__
+from parametros.dados.fotos import FILTRO as FILTRO_FOTOS
+from parametros.dados.fotos import FotosDaChapa
 from parametros.dados.repositorio import ErroDeGravacao, Repositorio, Trava
 from parametros.interface.componentes import CampoComSugestoes, sem_acento
 from parametros.interface.estilo import CORES, aplicar_tema, estilo, tema_claro
@@ -164,6 +169,8 @@ class JanelaPrincipal(QMainWindow):
         self.editando: int | None = None  # id do registro aberto (None = novo)
         self.historico: list[Registro] = []
         self.sugestao = None
+        self.fotos = FotosDaChapa(pasta_dados)
+        self.fotos_pendentes: list[Path] = []
         self._original: Registro | None = None  # para saber se há algo digitado sem salvar
         self._pode_editar = True
         self.pedido_enviado = False
@@ -394,6 +401,32 @@ class JanelaPrincipal(QMainWindow):
         botoes.addStretch()
         lt.addLayout(botoes)
         layout.addWidget(caixa_tent, 1)
+
+        # ---- faixa: fotos da chapa (na mesa, com a régua mostrando a flecha) ----
+        caixa_fotos = QGroupBox("Fotos da chapa")
+        lf = QHBoxLayout(caixa_fotos)
+        self.lista_fotos = QListWidget(objectName="fotos")
+        self.lista_fotos.setViewMode(QListView.IconMode)
+        self.lista_fotos.setFlow(QListView.LeftToRight)
+        self.lista_fotos.setWrapping(False)
+        self.lista_fotos.setIconSize(QSize(160, 110))
+        self.lista_fotos.setMovement(QListView.Static)
+        self.lista_fotos.setFixedHeight(170)
+        self.lista_fotos.setToolTip("Clique duas vezes para abrir a foto grande")
+        self.lista_fotos.itemDoubleClicked.connect(self.abrir_foto)
+        lf.addWidget(self.lista_fotos, 1)
+        botoes_fotos = QVBoxLayout()
+        self.dica_fotos = QLabel(objectName="dica", wordWrap=True)
+        self.botao_add_foto = QPushButton("Adicionar foto")
+        self.botao_add_foto.clicked.connect(self.adicionar_foto)
+        self.botao_rem_foto = QPushButton("Remover foto")
+        self.botao_rem_foto.clicked.connect(self.remover_foto)
+        botoes_fotos.addWidget(self.dica_fotos)
+        botoes_fotos.addStretch()
+        botoes_fotos.addWidget(self.botao_add_foto)
+        botoes_fotos.addWidget(self.botao_rem_foto)
+        lf.addLayout(botoes_fotos)
+        layout.addWidget(caixa_fotos)
 
         # ---- faixa 3: avisos + salvar ----
         rodape = QHBoxLayout()
@@ -656,6 +689,8 @@ class JanelaPrincipal(QMainWindow):
         for t in r.tentativas:
             self.adicionar_tentativa(t)
         self._original = self.ler_formulario()
+        self.fotos_pendentes = []
+        self.mostrar_fotos()
         self.mostrar_mensagens()
 
     def limpar(self) -> None:
@@ -665,7 +700,8 @@ class JanelaPrincipal(QMainWindow):
 
     def tem_alteracao(self) -> bool:
         """Há algo digitado e ainda não salvo?"""
-        return self._original is not None and self.ler_formulario() != self._original
+        return bool(getattr(self, "fotos_pendentes", None)) or (
+            self._original is not None and self.ler_formulario() != self._original)
 
     def atualizar(self) -> None:
         """A cada mudança: limites da máquina, receita sugerida e avisos."""
@@ -715,6 +751,56 @@ class JanelaPrincipal(QMainWindow):
             self.tentativas.cellWidget(n, coluna).setCurrentText(fmt_jogo(valor))
         if not self.tentativas.cellWidget(n, 4).text():
             self.tentativas.cellWidget(n, 4).setText(self.sugestao.velocidade)
+
+    # ---------- fotos da chapa ----------
+    def mostrar_fotos(self) -> None:
+        self.lista_fotos.clear()
+        for caminho, salva in ([(f, True) for f in self.fotos.listar(self.editando)]
+                               + [(f, False) for f in self.fotos_pendentes]):
+            imagem = QPixmap(str(caminho))
+            if not imagem.isNull():
+                imagem = imagem.scaled(160, 110, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            item = QListWidgetItem(QIcon(imagem), "" if salva else "ainda não salva")
+            item.setData(Qt.UserRole, (str(caminho), salva))
+            item.setToolTip(caminho.name)
+            self.lista_fotos.addItem(item)
+        total = self.lista_fotos.count()
+        self.dica_fotos.setText("Foto da chapa na mesa, com a régua mostrando a flecha."
+                                if total == 0 else f"{total} foto(s)")
+
+    def adicionar_foto(self) -> None:
+        arquivos, _ = QFileDialog.getOpenFileNames(self, "Adicionar foto da chapa",
+                                                   str(Path.home() / "Pictures"), FILTRO_FOTOS)
+        self.receber_fotos([Path(a) for a in arquivos])
+
+    def receber_fotos(self, arquivos: list[Path]) -> None:
+        """Registro já salvo: copia na hora. Novo: guarda para copiar ao SALVAR."""
+        for arquivo in arquivos:
+            if self.editando is None:
+                self.fotos_pendentes.append(arquivo)
+                continue
+            try:
+                self.fotos.adicionar(self.editando, arquivo)
+            except (OSError, ValueError) as erro:
+                self.mostrar_mensagens([f"Foto não adicionada: {erro}"])
+        self.mostrar_fotos()
+
+    def remover_foto(self) -> None:
+        item = self.lista_fotos.currentItem()
+        if item is None:
+            return
+        caminho, salva = item.data(Qt.UserRole)
+        if not salva:
+            self.fotos_pendentes.remove(Path(caminho))
+        else:
+            try:
+                self.fotos.remover(Path(caminho))
+            except OSError as erro:
+                self.mostrar_mensagens([f"Foto não removida: {erro}"])
+        self.mostrar_fotos()
+
+    def abrir_foto(self, item: QListWidgetItem) -> None:
+        QDesktopServices.openUrl(QUrl.fromLocalFile(item.data(Qt.UserRole)[0]))
 
     # ---------- nunca deixar o mesmo nome virar dois ----------
     def _usados(self, campo: QLineEdit) -> list[str]:
@@ -771,6 +857,12 @@ class JanelaPrincipal(QMainWindow):
         self._padronizar_nomes(registro)
         try:
             self.repo.salvar(registro)
+            for foto in self.fotos_pendentes:  # fotos escolhidas antes de salvar
+                self.fotos.adicionar(registro.id, foto)
+        except OSError as erro:
+            self.mostrar_mensagens([f"Registro salvo, mas uma foto não foi copiada: {erro}"])
+            self.recarregar()
+            return
         except ErroDeGravacao as erro:
             self.mostrar_mensagens([str(erro)])
             return
@@ -856,6 +948,10 @@ class JanelaPrincipal(QMainWindow):
         resposta = QMessageBox.question(self, "Excluir permanentemente",
                                         "Excluir este registro para sempre? Não dá para desfazer.")
         if resposta == QMessageBox.Yes and self._gravar(self.repo.excluir_de_vez, rid):
+            try:
+                self.fotos.excluir_registro(rid)
+            except OSError:
+                pass  # a pasta fica lá; não atrapalha nada
             self.recarregar()
 
     def _gravar(self, acao, *args) -> bool:
@@ -887,6 +983,7 @@ class JanelaPrincipal(QMainWindow):
     def definir_edicao(self, pode: bool) -> None:
         self._pode_editar = pode
         for botao in (self.usar_receita, self.botao_mais, self.botao_menos, self.botao_novo,
+                      self.botao_add_foto, self.botao_rem_foto,
                       self.botao_salvar, self.botao_lixo, self.botao_restaurar,
                       self.botao_excluir):
             botao.setVisible(pode)
