@@ -1,9 +1,10 @@
 """Tema e cores — visual PRÓPRIO deste programa (escolhido pelo usuário em 2026-11-24).
 
-- Escuro: "Aço Escovado" — cinzas azulados frios, como chapa laminada, destaque azul-aço,
-  cantos quase retos.
+- Escuro: "Petróleo Noturno" — o mesmo petróleo do claro, escuro (trocou o "Aço Escovado" no
+  mesmo dia, para os dois modos ficarem parecidos).
 - Claro: "Petróleo em Cartões" — tom petróleo (azul-esverdeado), caixas como cartões de cantos
   arredondados.
+- Painéis de base (fundo, cabeçalho, barra lateral) com degradê BEM LEVE.
 - Layout "Painel": barra lateral à esquerda no lugar das abas (ver janela.py).
 
 O significado das cores continua o de todos os programas da MG: vermelho só no botão principal e
@@ -12,14 +13,18 @@ em erros; amarelo em todo aviso; verde no que está certo.
 
 from parametros.interface.tema_icones import arquivo_do_icone
 
-ESCURO = {  # Aço Escovado
-    "fundo": "#1b2026", "cabecalho": "#151a1f", "caixa": "#232a32", "campo": "#2c3540",
-    "campo_borda": "#46525f", "borda": "#5b6b7c", "titulo": "#e6edf3", "texto": "#d5dde5",
-    "texto_campo": "#e6edf3", "dica": "#93a1b0", "selecao": "#34465a", "selecao_texto": "#e6edf3",
-    "mouse": "#2e3a47", "mouse_tabela": "#2e3a47", "destaque": "#7fa7cc",
-    "cabecalho_tabela": "#2a333d", "desativado": "#6b7886", "raio": "4px",
-    "botao": "#c62828", "botao_mouse": "#e53935", "erro": "#ff6b66", "certo": "#7bd47f",
+ESCURO = {  # Petróleo Noturno: o mesmo petróleo do claro, de noite (2026-11-24)
+    "fundo": "#0c1e20", "cabecalho": "#0f2729", "caixa": "#13292b", "campo": "#1b3537",
+    "campo_borda": "#3d6466", "borda": "#4f8a8c", "titulo": "#e8f4f2", "texto": "#d3e6e4",
+    "texto_campo": "#e8f4f2", "dica": "#8fb1ae", "selecao": "#1f4f4f", "selecao_texto": "#e8f4f2",
+    "mouse": "#1a3a3c", "mouse_tabela": "#1a3a3c", "destaque": "#4db6ac",
+    "cabecalho_tabela": "#183335", "desativado": "#5f7f7e", "raio": "10px",
+    "botao": "#c62828", "botao_mouse": "#e53935", "erro": "#ff7b72", "certo": "#7ed98a",
     "aviso": "#ffd54f",
+    # Degradê BEM LEVE nos painéis de base (pedido do usuário): só um respiro de tom.
+    "grad_fundo": "qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #0e2123, stop:1 #0a1b1d)",
+    "grad_cabecalho": "qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #0e2527, stop:1 #11292b)",
+    "grad_lateral": "qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #12292b, stop:1 #0e2224)",
 }
 CLARO = {  # Petróleo em Cartões
     "fundo": "#d7e6e5", "cabecalho": "#c4d9d8", "caixa": "#eef6f5", "campo": "#ffffff",
@@ -29,6 +34,9 @@ CLARO = {  # Petróleo em Cartões
     "cabecalho_tabela": "#d2e6e4", "desativado": "#8aa3a2", "raio": "10px",
     "botao": "#c62828", "botao_mouse": "#e53935", "erro": "#b71c1c", "certo": "#1b6b20",
     "aviso": "#8d6e00",  # amarelo-claro sobre fundo claro não se lê: âmbar escuro (padrão MG)
+    "grad_fundo": "qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #dceae9, stop:1 #d0e2e1)",
+    "grad_cabecalho": "qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #c4d9d8, stop:1 #d0e3e2)",
+    "grad_lateral": "qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #e6f1f0, stop:1 #d7e6e5)",
 }
 TEMAS = {"escuro": ESCURO, "claro": CLARO}
 
@@ -40,8 +48,9 @@ FONTE = "Bahnschrift"  # letra de placa industrial, já vem no Windows
 
 ESTILO = """
 QWidget {{ font-size: 13pt; color: {texto}; font-family: "{fonte}", "Segoe UI"; }}
-QMainWindow, #central {{ background: {fundo}; }}
-#faixa_cabecalho {{ background: {cabecalho}; border-bottom: 1px solid {borda}; }}
+QMainWindow {{ background: {fundo}; }}
+#central {{ background: {grad_fundo}; }}
+#faixa_cabecalho {{ background: {grad_cabecalho}; border-bottom: 1px solid {borda}; }}
 QDialog, QMessageBox {{ background: {caixa}; }}
 QGroupBox {{ font-weight: 600; background: {caixa}; border: 1px solid {borda};
              border-radius: {raio}; margin-top: 14px; padding: 12px 10px 8px 10px; }}
@@ -80,14 +89,14 @@ QCalendarWidget QToolButton {{ color: {titulo}; background: transparent; font-we
 QCalendarWidget #qt_calendar_navigationbar {{ background: {caixa}; }}
 QToolTip {{ background: {campo}; color: {texto}; border: 1px solid {borda}; }}
 /* Barra lateral (no lugar das abas): item escolhido com faixa azul-aço/petróleo à esquerda. */
-#barra_lateral {{ background: {caixa}; border-right: 1px solid {borda}; }}
+#barra_lateral {{ background: {grad_lateral}; border-right: 1px solid {borda}; }}
 QPushButton#lateral {{ background: transparent; border: none; border-left: 4px solid transparent;
     border-radius: 0; text-align: left; padding: 14px 18px; color: {dica}; }}
 QPushButton#lateral:hover {{ background: {mouse}; color: {titulo}; border: none;
     border-left: 4px solid {campo_borda}; }}
 QPushButton#lateral:checked {{ background: {selecao}; color: {titulo}; font-weight: 600;
     border-left: 4px solid {destaque}; }}
-#pagina {{ background: {fundo}; }}
+#pagina {{ background: transparent; }}
 QTableWidget {{ background: {caixa}; gridline-color: {campo_borda}; border: none;
                 selection-background-color: {selecao}; selection-color: {selecao_texto}; }}
 QTableWidget[clicavel="true"]::item:hover {{ background: {mouse_tabela}; }}
