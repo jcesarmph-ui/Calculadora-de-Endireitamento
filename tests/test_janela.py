@@ -71,3 +71,20 @@ def test_abrir_da_lista_e_lixeira(janela):
     janela.lixeira.selectRow(0)
     janela.restaurar()
     assert janela.lista.rowCount() == 1
+
+
+def test_relatorios_e_exportar(janela, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+
+    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: None)
+    _preencher(janela)
+    janela.tentativas.cellWidget(0, 7).setCurrentText("Aprovada (final)")
+    janela.salvar()
+    assert janela.indicadores["aprovados"].text() == "1"
+    assert janela.indicadores["media"].text() == "1,0"
+    assert janela.tabela_receitas.rowCount() == 1
+    janela.filtro_relatorio.setCurrentText("CT-01")
+    assert janela.indicadores["registros"].text() == "0"
+    destino = tmp_path / "planilha.csv"
+    assert janela.salvar_planilha(destino)
+    assert "P-100" in destino.read_text(encoding="utf-8")
