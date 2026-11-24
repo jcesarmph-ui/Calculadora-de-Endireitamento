@@ -5,9 +5,9 @@
 ![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![PySide6](https://img.shields.io/badge/PySide6-Qt-41CD52?style=for-the-badge&logo=qt&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-rede-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
-![pytest](https://img.shields.io/badge/testes-22%20passando-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
+![pytest](https://img.shields.io/badge/testes-32%20passando-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 ![Claude Code](https://img.shields.io/badge/feito%20com-Claude%20Code-D97757?style=for-the-badge&logo=anthropic&logoColor=white)
-![Versão](https://img.shields.io/badge/versão-0.1.0-555555?style=for-the-badge)
+![Versão](https://img.shields.io/badge/versão-0.2.0-555555?style=for-the-badge)
 
 **Programa desktop que registra as tentativas de ajuste dos rolos endireitadores das linhas de
 corte transversal e *aprende* com elas: a cada chapa aprovada, sugere o ajuste certo para o
@@ -57,10 +57,10 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 
 | Item | Valor |
 |---|---|
-| Testes automáticos | 22 |
-| Linhas de código (programa + testes) | ~1.300 |
-| Fases concluídas | 1 de 3 |
-| Decisões registradas (ADR) | 1 |
+| Testes automáticos | 32 |
+| Linhas de código (programa + testes) | ~2.100 |
+| Fases concluídas | 2 de 3 |
+| Decisões registradas (ADR) | 2 |
 
 ## 📸 Telas
 
@@ -73,8 +73,10 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 |---|---|
 | ![Avisos](docs/telas/02_avisos.png) | ![Lista](docs/telas/03_lista.png) |
 | *Erro em vermelho e avisos em amarelo, sem janelas pulando* | *Registros salvos com o parâmetro final de cada peça* |
-| ![Receita teórica](docs/telas/04_receita_teorica.png) | |
-| *Sem histórico, a receita teórica aparece com o aviso "ainda NÃO testada"* | |
+| ![Receita teórica](docs/telas/04_receita_teorica.png) | ![Modo consulta](docs/telas/05_consulta.png) |
+| *Sem histórico, a receita teórica aparece com o aviso "ainda NÃO testada"* | *Modo consulta: outra pessoa edita, aqui os campos ficam travados* |
+| ![Modo claro](docs/telas/06_claro.png) | |
+| *Modo claro, escolhido por cada pessoa no botão sol/lua* | |
 
 ## ⚙️ Funcionalidades
 
@@ -85,6 +87,9 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 - 🔎 **Lista** com pesquisa sem ligar para acentos e filtro por máquina
 - ✍️ **Sugestões ao digitar** norma, fornecedor e operador, para o mesmo nome não virar dois
 - 🗑️ **Lixeira** com restauração · 💾 **Backup diário** automático (30 dias)
+- 🔒 **Trava de edição em rede**: quem abre primeiro edita, os outros consultam e podem pedir a edição
+- 🌗 **Modo claro e escuro**, escolhido por cada pessoa
+- 📅 Calendário no campo de data · executável que abre rápido a partir da pasta da rede
 
 ## 🧠 Como a sugestão funciona
 
@@ -119,6 +124,7 @@ flowchart LR
     I --> D[Dados<br/>Repositório SQLite]
     D --> B[(Banco na pasta<br/>da rede)]
     D --> K[backup/<br/>cópia diária]
+    L[Lançador na rede] -->|copia para o PC| I
 ```
 
 A regra de negócio não conhece a tela: é testada sozinha. O banco fica atrás de uma classe
@@ -131,6 +137,8 @@ repositório, então dá para trocar no futuro sem mexer no resto.
 | SQLite | Banco único na rede (journal tradicional, sem WAL) |
 | pytest | Testes das regras, do banco e da janela (modo invisível) |
 | ruff | Revisão automática do código |
+| PyInstaller | Executável para a pasta da rede |
+| Material Symbols | Ícones (licença Apache 2.0) |
 | Claude Code | Desenvolvimento assistido por IA |
 
 ### 🗃️ Modelo de dados
@@ -170,7 +178,7 @@ erDiagram
 
 **Roteiro**
 - [x] **Fase 1:** registro, tentativas, receita sugerida, conferência, lista, Lixeira, backup
-- [ ] **Fase 2:** trava de edição para uso em rede, modo claro/escuro, executável
+- [x] **Fase 2:** trava de edição para uso em rede, modo claro/escuro, executável
 - [ ] **Fase 3:** relatórios (receitas por máquina e material, defeitos por fornecedor)
 
 <details>
@@ -187,8 +195,10 @@ computador. Ela foi substituída pelo programa desktop (ver
 ```
 src/parametros/
 ├── regras/      validação e sugestão de receita (sem tela)
-├── dados/       banco SQLite e backup diário
-└── interface/   janela, estilo e componentes
+├── dados/       banco SQLite, trava de edição e backup diário
+├── interface/   janela, estilo, temas e ícones
+└── lancador.py  abre rápido a partir da pasta da rede
+empacotamento/   geração do executável
 tests/           testes automáticos (dados fictícios)
 docs/            decisões (ADR) e fotos das telas
 ```
