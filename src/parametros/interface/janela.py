@@ -42,8 +42,10 @@ from parametros.interface.estilo import CORES, aplicar_tema, estilo, tema_claro
 from parametros.interface.preferencias import gravar_tema
 from parametros.interface.recursos import recurso
 from parametros.interface.tema_icones import icone, pixmap
+from parametros.regras.padronizacao import padronizar, parecidos
 from parametros.regras.relatorios import (
     defeitos_por_fornecedor,
+    fornecedor,
     indicadores,
     receitas_aprovadas,
     texto_csv,
@@ -331,14 +333,22 @@ class JanelaPrincipal(QMainWindow):
                   ("Espessura (mm)", self.espessura), ("Largura (mm)", self.largura),
                   ("Comprimento (mm)", self.comprimento), ("Fornecedor / Corrida", self.fornecedor),
                   ("Operador", self.operador), ("Data", self.data)]
+        # Aviso amarelo embaixo dos campos de nome: "parece com: ..." (só ocupa lugar com texto).
+        self.avisos_nome: dict[QLineEdit, QLabel] = {}
         for n, (rotulo, campo) in enumerate(campos):
             linha, coluna = divmod(n, 5)
-            grade.addWidget(QLabel(rotulo), linha * 2, coluna)
-            grade.addWidget(campo, linha * 2 + 1, coluna)
+            grade.addWidget(QLabel(rotulo), linha * 3, coluna)
+            grade.addWidget(campo, linha * 3 + 1, coluna)
+            if campo in (self.norma, self.fornecedor, self.operador):
+                aviso = QLabel(objectName="avisos", wordWrap=True)
+                aviso.hide()
+                grade.addWidget(aviso, linha * 3 + 2, coluna)
+                self.avisos_nome[campo] = aviso
+                campo.textChanged.connect(lambda _t, c=campo: self._avisar_parecidos(c))
         for c in range(5):
             grade.setColumnStretch(c, 1)
         self.limites = QLabel(objectName="dica")
-        grade.addWidget(self.limites, 4, 0, 1, 5)
+        grade.addWidget(self.limites, 6, 0, 1, 5)
 
         caixa_receita = QGroupBox("Receita sugerida (J1 / J2 / J3)")
         lr = QVBoxLayout(caixa_receita)
@@ -706,12 +716,59 @@ class JanelaPrincipal(QMainWindow):
         if not self.tentativas.cellWidget(n, 4).text():
             self.tentativas.cellWidget(n, 4).setText(self.sugestao.velocidade)
 
+    # ---------- nunca deixar o mesmo nome virar dois ----------
+    def _usados(self, campo: QLineEdit) -> list[str]:
+        """Nomes já gravados nesse campo (com repetição, para saber a grafia da maioria).
+        No fornecedor só conta o nome (a corrida, depois da "/", muda sempre)."""
+        if campo is self.norma:
+            return [r.norma for r in self.historico]
+        if campo is self.operador:
+            return [r.operador for r in self.historico]
+        return [fornecedor(r.fornecedor) for r in self.historico if r.fornecedor.strip()]
+
+    def _nome_do_campo(self, campo: QLineEdit) -> str:
+        texto = campo.text()
+        return texto.split("/")[0] if campo is self.fornecedor else texto
+
+    def _parecidos(self, campo: QLineEdit) -> list[str]:
+        return parecidos(self._nome_do_campo(campo), self._usados(campo))
+
+    def _avisar_parecidos(self, campo: QLineEdit) -> None:
+        aviso = self.avisos_nome[campo]
+        achados = self._parecidos(campo)
+        aviso.setText("⚠ Parece com: " + ", ".join(achados) if achados else "")
+        aviso.setVisible(bool(achados))
+
+    def _padronizar_nomes(self, registro: Registro) -> None:
+        """Mesmo nome com outra grafia ("sae 1020") fica com a grafia já usada ("SAE 1020")."""
+        registro.norma = padronizar(registro.norma, self._usados(self.norma))
+        registro.operador = padronizar(registro.operador, self._usados(self.operador))
+        if registro.fornecedor:
+            nome, barra, corrida = registro.fornecedor.partition("/")
+            nome = padronizar(nome, self._usados(self.fornecedor))
+            registro.fornecedor = f"{nome} / {corrida.strip()}" if barra else nome
+
+    def confirmar_nomes_novos(self, novos: list[str]) -> bool:
+        """Nome novo parecido com um já usado: pergunta antes de criar."""
+        caixa = QMessageBox(QMessageBox.Question, "Nome novo",
+                            "Estes nomes ainda não existem, mas parecem com outros já usados:"
+                            "\n\n" + "\n".join(novos) + "\n\nCriar mesmo assim?", parent=self)
+        criar = caixa.addButton("Criar novo", QMessageBox.AcceptRole)
+        caixa.addButton("Voltar e escolher da lista", QMessageBox.RejectRole)
+        caixa.exec()
+        return caixa.clickedButton() is criar
+
     def salvar(self) -> None:
         registro = self.ler_formulario()
         problemas = erros(registro)
         if problemas:
             self.mostrar_mensagens(problemas)
             return
+        novos = [f"{self._nome_do_campo(c).strip()} (parece com: {', '.join(self._parecidos(c))})"
+                 for c in (self.norma, self.fornecedor, self.operador) if self._parecidos(c)]
+        if novos and not self.confirmar_nomes_novos(novos):
+            return
+        self._padronizar_nomes(registro)
         try:
             self.repo.salvar(registro)
         except ErroDeGravacao as erro:

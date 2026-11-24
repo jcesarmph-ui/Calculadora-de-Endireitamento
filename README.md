@@ -5,9 +5,9 @@
 ![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![PySide6](https://img.shields.io/badge/PySide6-Qt-41CD52?style=for-the-badge&logo=qt&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-rede-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
-![pytest](https://img.shields.io/badge/testes-38%20passando-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
+![pytest](https://img.shields.io/badge/testes-44%20passando-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 ![Claude Code](https://img.shields.io/badge/feito%20com-Claude%20Code-D97757?style=for-the-badge&logo=anthropic&logoColor=white)
-![Versão](https://img.shields.io/badge/versão-0.4.0-555555?style=for-the-badge)
+![Versão](https://img.shields.io/badge/versão-0.5.0-555555?style=for-the-badge)
 
 **Programa desktop que registra as tentativas de ajuste dos rolos endireitadores das linhas de
 corte transversal e *aprende* com elas: a cada chapa aprovada, sugere o ajuste certo para o
@@ -57,7 +57,7 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 
 | Item | Valor |
 |---|---|
-| Testes automáticos | 38 |
+| Testes automáticos | 44 |
 | Linhas de código (programa + testes) | ~2.600 |
 | Fases concluídas | 3 de 3 |
 | Decisões registradas (ADR) | 2 |
@@ -85,12 +85,12 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 - 🧮 **Receita sugerida** com a origem indicada, e botão para usá-la na tentativa
 - 🚦 **Conferência na hora** (vermelho = impede salvar · amarelo = atenção)
 - 🔎 **Lista** com pesquisa sem ligar para acentos e filtro por máquina
-- ✍️ **Sugestões ao digitar** norma, fornecedor e operador, para o mesmo nome não virar dois
+- ✍️ **Sugestões ao digitar** norma, fornecedor e operador, aviso "parece com" e grafia da maioria: o mesmo nome nunca vira dois
 - 🗑️ **Lixeira** com restauração · 💾 **Backup diário** automático (30 dias)
 - 📊 **Relatórios**: tentativas até aprovar, livro de receitas aprovadas, defeitos por fornecedor
 - 📤 **Exportar para Excel** (todas as tentativas numa planilha)
 - 🔒 **Trava de edição em rede**: quem abre primeiro edita, os outros consultam e podem pedir a edição
-- 🌗 **Modo escuro "Aço Escovado" e claro "Petróleo"**, escolhido por cada pessoa
+- 🌗 **Modo escuro "Petróleo Noturno" e claro "Petróleo em Cartões"**, escolhido por cada pessoa
 - 📅 Calendário no campo de data · executável que abre rápido a partir da pasta da rede
 
 ## 🧠 Como a sugestão funciona
@@ -135,7 +135,7 @@ repositório, então dá para trocar no futuro sem mexer no resto.
 | Tecnologia | Aplicação no projeto |
 |---|---|
 | Python 3.12+ | Linguagem do programa |
-| PySide6 (Qt) | Janela com barra lateral, tabelas, temas próprios (Aço Escovado / Petróleo) |
+| PySide6 (Qt) | Janela com barra lateral, tabelas, temas próprios (Petróleo escuro e claro, degradê leve) |
 | SQLite | Banco único na rede (journal tradicional, sem WAL) |
 | pytest | Testes das regras, do banco e da janela (modo invisível) |
 | ruff | Revisão automática do código |
