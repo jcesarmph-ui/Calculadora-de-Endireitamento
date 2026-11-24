@@ -11,7 +11,6 @@ O SVG fica como foi baixado (preto); o programa pinta na cor do tema (`interface
 |---|---|
 | `calendar_month.svg` | Campo de data (no lugar da setinha) |
 | `light_mode.svg`, `dark_mode.svg` | Botão sol/lua: mudar para modo claro / escuro |
-| `lock_open.svg`, `lock.svg` | Modo edição / Modo consulta (canto superior direito) |
 | `search.svg` | Lupa no campo de pesquisa |
 | `expand_more.svg` | Seta das listas de opções (no lugar da setinha do Windows) |
 | `bar_chart.svg` | Barra lateral: Relatórios |

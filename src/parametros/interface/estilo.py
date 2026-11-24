@@ -126,10 +126,6 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0px; }}
 #avisos {{ color: {aviso}; }}
 #erro {{ color: {erro}; }}
 #certo {{ color: {certo}; }}
-/* Texto do modo: pequeno, branco no fundo preto (padrão MG, nos dois temas). */
-#modo {{ color: #ffffff; background: #000000; font-size: 10pt; padding: 2px 6px;
-         border-radius: 3px; }}
-#modo[clicavel="true"]:hover {{ background: #333333; }}
 QToolButton#botao_tema {{ background: {campo}; border: 1px solid {borda}; border-radius: 6px;
     padding: 3px; }}
 QToolButton#botao_tema:hover {{ background: {mouse}; border: 1px solid {destaque}; }}
