@@ -1,6 +1,6 @@
 # 0002 — Trava de edição para uso em rede
 
-**Data:** 2026-11-24 · **Situação:** aceita
+**Data:** 2026-11-24 · **Situação:** substituída pela [0003](0003-aviso-de-conflito-no-lugar-da-trava.md)
 
 ## Contexto
 O banco fica numa pasta comum da rede, sem servidor. Duas pessoas gravando ao mesmo tempo podem

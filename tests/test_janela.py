@@ -135,7 +135,3 @@ def test_fotos_antes_e_depois_de_salvar(janela, tmp_path):
     janela.remover_foto()
     assert janela.fotos.listar(rid) == []
 
-
-def test_consulta_esconde_botoes_de_foto(janela):
-    janela.definir_edicao(False)
-    assert janela.botao_add_foto.isHidden() and janela.botao_rem_foto.isHidden()

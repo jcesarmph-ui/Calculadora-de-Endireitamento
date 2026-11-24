@@ -1,15 +1,14 @@
 """Janela principal: registro da peça, receita sugerida, tentativas, lista e Lixeira.
 
-Uso em rede (ver `parametros.regras.trava`): com `identidade` (usuário do Windows e nome do PC),
-a janela pega a trava de edição ao abrir; se outra pessoa já estiver editando, abre em modo
-consulta — "Modo consulta - usuário - PC" no canto superior direito, botões de mudar escondidos
-e campos travados, dados se atualizando sozinhos. Clicar nesse texto pede a edição.
+Uso em rede (decisão do usuário em 2026-11-24): sem trava do programa inteiro. Todos editam;
+se duas pessoas mexerem na MESMA peça, quem salvar por último recebe o aviso e escolhe entre
+ver o que a outra pessoa salvou ou salvar o seu por cima. As listas se atualizam sozinhas.
 """
 
 import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QDate, QEvent, QSize, Qt, QTimer, QUrl, Signal
+from PySide6.QtCore import QDate, QSize, Qt, QTimer, QUrl
 from PySide6.QtGui import QColor, QDesktopServices, QIcon, QImage, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -41,12 +40,12 @@ from PySide6.QtWidgets import (
 from parametros import __version__
 from parametros.dados.fotos import FILTRO as FILTRO_FOTOS
 from parametros.dados.fotos import FotosDaChapa
-from parametros.dados.repositorio import ErroDeGravacao, Repositorio, Trava
+from parametros.dados.repositorio import ConflitoDeEdicao, ErroDeGravacao, Repositorio
 from parametros.interface.componentes import CampoComSugestoes, sem_acento
 from parametros.interface.estilo import CORES, aplicar_tema, estilo, tema_claro
 from parametros.interface.preferencias import gravar_tema
 from parametros.interface.recursos import recurso
-from parametros.interface.tema_icones import icone, pixmap
+from parametros.interface.tema_icones import icone
 from parametros.regras.padronizacao import padronizar, parecidos
 from parametros.regras.relatorios import (
     defeitos_por_fornecedor,
@@ -69,12 +68,6 @@ from parametros.regras.setup import (
     fmt_jogo,
     fmt_jogos,
     sugerir,
-)
-from parametros.regras.trava import (
-    INTERVALO_CONSULTA,
-    INTERVALO_SINAL,
-    TEMPO_PARADO,
-    ObservadorDeSinal,
 )
 
 TITULO = "CALCULADORA DE PARÂMETROS – ENDIREITAMENTO"
@@ -134,17 +127,6 @@ def logo_com_letra_preta(imagem: QPixmap) -> QPixmap:
     return QPixmap.fromImage(figura)
 
 
-class RotuloClicavel(QLabel):
-    """Texto que responde ao clique (o modo no canto, que pede a edição)."""
-
-    clicado = Signal()
-
-    def mousePressEvent(self, evento) -> None:  # noqa: N802 — nome exigido pelo Qt
-        if evento.button() == Qt.LeftButton:
-            self.clicado.emit()
-        super().mousePressEvent(evento)
-
-
 def tabela(colunas: list[str], clicavel: bool = False) -> QTableWidget:
     t = QTableWidget(0, len(colunas))
     t.setHorizontalHeaderLabels(colunas)
@@ -165,20 +147,13 @@ class JanelaPrincipal(QMainWindow):
         super().__init__()
         self.repo = repositorio
         self.pasta = pasta_dados
-        self.identidade = identidade  # (usuário do Windows, nome do PC); None = sem trava
+        self.identidade = identidade  # (usuário do Windows, nome do PC): quem salvou
         self.editando: int | None = None  # id do registro aberto (None = novo)
         self.historico: list[Registro] = []
         self.sugestao = None
         self.fotos = FotosDaChapa(pasta_dados)
         self.fotos_pendentes: list[Path] = []
         self._original: Registro | None = None  # para saber se há algo digitado sem salvar
-        self._pode_editar = True
-        self.pedido_enviado = False
-        self.caixa_pedido: QMessageBox | None = None
-        self._pedido_mostrado = None
-        self.observador = ObservadorDeSinal()
-        self.ultima_atividade = self.agora()
-        self.liberou_parado_em: datetime.datetime | None = None
         self.titulo_janela = f"Calculadora de Parâmetros – Endireitamento {__version__}"
         self.setWindowTitle(self.titulo_janela)
 
@@ -229,20 +204,15 @@ class JanelaPrincipal(QMainWindow):
         self.recarregar()
         self.limpar()
 
-        # Quem edita dá sinal a cada 30 s; quem consulta relê os dados a cada 10 s.
-        self.relogio = QTimer(self, interval=int(INTERVALO_SINAL.total_seconds() * 1000))
-        self.relogio.timeout.connect(self.a_cada_sinal)
-        self.relogio_pedido = QTimer(self, interval=5000)
-        self.relogio_pedido.timeout.connect(self.verificar_pedido)
+        # As listas e os relatórios se atualizam sozinhos (o que outro PC gravou aparece).
+        self.relogio = QTimer(self, interval=30_000)
+        self.relogio.timeout.connect(self.recarregar)
         if identidade is not None:
-            self.tentar_editar()
             self.relogio.start()
-            self.relogio_pedido.start()
-            QApplication.instance().installEventFilter(self)  # mouse/teclado = não está parado
 
     # ================= montagem =================
     def _cabecalho(self) -> QGridLayout:
-        """Logo à esquerda, título no centro; à direita, sol/lua + modo (em cima) e a versão."""
+        """Logo à esquerda, título no centro; à direita, sol/lua (em cima) e a versão."""
         grade = QGridLayout()
         grade.setContentsMargins(16, 8, 16, 8)
         self.logo = QLabel()
@@ -256,20 +226,13 @@ class JanelaPrincipal(QMainWindow):
         self.botao_tema.setIconSize(QSize(20, 20))
         self.botao_tema.clicked.connect(self.trocar_tema)
         self._pintar_botao_tema()
-        self.cadeado = QLabel()
-        self.rotulo_modo = RotuloClicavel("Modo edição", objectName="modo")
-        self.rotulo_modo.clicado.connect(self.pedir_edicao)
         canto.addStretch()
         canto.addWidget(self.botao_tema)
-        canto.addSpacing(6)
-        canto.addWidget(self.cadeado)
-        canto.addWidget(self.rotulo_modo)
         grade.addLayout(canto, 0, 2, Qt.AlignRight | Qt.AlignTop)
         grade.addWidget(QLabel(f"versão {__version__}", objectName="versao"), 1, 2,
                         Qt.AlignRight | Qt.AlignBottom)
         grade.setColumnStretch(0, 1)
         grade.setColumnStretch(2, 1)  # coluna do mesmo tamanho da do logo → título no centro
-        self._pintar_cadeado()
         return grade
 
     def _pintar_logo(self) -> None:
@@ -294,10 +257,6 @@ class JanelaPrincipal(QMainWindow):
     def _marcar_lateral(self, indice: int) -> None:
         self.botoes_laterais[indice][0].setChecked(True)
 
-    def _pintar_cadeado(self) -> None:
-        self.cadeado.setPixmap(pixmap("lock_open" if self._pode_editar else "lock",
-                                      CORES["titulo"], 16))
-
     def trocar_tema(self) -> None:
         """Claro ↔ escuro na hora, sem fechar nada; guarda a escolha da pessoa."""
         novo = "escuro" if tema_claro() else "claro"
@@ -306,7 +265,6 @@ class JanelaPrincipal(QMainWindow):
         QApplication.instance().setStyleSheet(estilo())
         self._pintar_logo()
         self._pintar_botao_tema()
-        self._pintar_cadeado()
         self._pintar_laterais()
         self.busca.removeAction(self.acao_lupa)
         self.acao_lupa = self.busca.addAction(icone("search", CORES["dica"]),
@@ -636,7 +594,6 @@ class JanelaPrincipal(QMainWindow):
             tab.setCellWidget(n, coluna, w)
             sinal = getattr(w, "currentTextChanged", None) or w.textChanged
             sinal.connect(self.atualizar)
-            self._travar_campo(w, not self._pode_editar)
         self.atualizar()
 
     def remover_tentativa(self) -> None:
@@ -671,10 +628,11 @@ class JanelaPrincipal(QMainWindow):
             comprimento=numero(self.comprimento.text()),
             fornecedor=self.fornecedor.text().strip(), operador=self.operador.text().strip(),
             data=self.data.date().toString("yyyy-MM-dd"), tentativas=self.ler_tentativas(),
-            id=self.editando)
+            id=self.editando, versao=self.versao_aberta)
 
     def preencher(self, r: Registro) -> None:
         self.editando = r.id
+        self.versao_aberta = r.versao  # para saber se outra pessoa salvou depois
         self.peca.setText(r.peca)
         self.maquina.setCurrentText(r.maquina)
         self.classe.setCurrentText(r.classe)
@@ -844,6 +802,29 @@ class JanelaPrincipal(QMainWindow):
         caixa.exec()
         return caixa.clickedButton() is criar
 
+    def _quem(self) -> str:
+        return " - ".join(self.identidade) if self.identidade else ""
+
+    def _salvar_no_banco(self, registro: Registro, forcar: bool = False) -> None:
+        self.repo.salvar(registro, quem=self._quem(), forcar=forcar)
+        self.editando, self.versao_aberta = registro.id, registro.versao
+        for foto in list(self.fotos_pendentes):  # fotos escolhidas antes de salvar
+            self.fotos.adicionar(registro.id, foto)
+            self.fotos_pendentes.remove(foto)
+
+    def escolher_conflito(self, registro: Registro, conflito: ConflitoDeEdicao) -> str:
+        """Duas pessoas na mesma peça: "ver", "por_cima" ou "" (voltar sem fazer nada)."""
+        quem = conflito.alterado_por or "Outra pessoa"
+        caixa = QMessageBox(
+            QMessageBox.Warning, "Outra pessoa salvou esta peça",
+            f"{quem} salvou a peça {registro.peca} em {conflito.alterado_em}, enquanto você "
+            "editava.\n\nO que você quer fazer?", parent=self)
+        ver = caixa.addButton("Ver o que foi salvo", QMessageBox.AcceptRole)
+        por_cima = caixa.addButton("Salvar o meu por cima", QMessageBox.DestructiveRole)
+        caixa.addButton("Voltar", QMessageBox.RejectRole)
+        caixa.exec()
+        return {ver: "ver", por_cima: "por_cima"}.get(caixa.clickedButton(), "")
+
     def salvar(self) -> None:
         registro = self.ler_formulario()
         problemas = erros(registro)
@@ -856,9 +837,24 @@ class JanelaPrincipal(QMainWindow):
             return
         self._padronizar_nomes(registro)
         try:
-            self.repo.salvar(registro)
-            for foto in self.fotos_pendentes:  # fotos escolhidas antes de salvar
-                self.fotos.adicionar(registro.id, foto)
+            self._salvar_no_banco(registro)
+        except ConflitoDeEdicao as conflito:
+            escolha = self.escolher_conflito(registro, conflito)
+            if escolha == "ver":
+                atual = self.repo.registro(registro.id)
+                self.recarregar()
+                if atual is not None:
+                    self.preencher(atual)
+                    self.mostrar_mensagens(ok="Mostrando o que foi salvo pela outra pessoa. "
+                                              "O que você tinha digitado não foi gravado.")
+                return
+            if escolha != "por_cima":
+                return
+            try:
+                self._salvar_no_banco(registro, forcar=True)
+            except (ErroDeGravacao, OSError) as erro:
+                self.mostrar_mensagens([str(erro)])
+                return
         except OSError as erro:
             self.mostrar_mensagens([f"Registro salvo, mas uma foto não foi copiada: {erro}"])
             self.recarregar()
@@ -923,8 +919,7 @@ class JanelaPrincipal(QMainWindow):
         registro = next(r for r in self.historico if r.id == rid)
         self.preencher(registro)
         self.abas.setCurrentIndex(0)
-        acao = "Editando" if self._pode_editar else "Consultando"
-        self.mostrar_mensagens(ok=f"{acao} o registro da peça {registro.peca}.")
+        self.mostrar_mensagens(ok=f"Editando o registro da peça {registro.peca}.")
 
     def mandar_para_lixeira(self) -> None:
         rid = self._id_selecionado(self.lista)
@@ -963,176 +958,6 @@ class JanelaPrincipal(QMainWindow):
             return False
         return True
 
-    # ================= trava de edição =================
-    @staticmethod
-    def agora() -> datetime.datetime:
-        return datetime.datetime.now()
-
-    def _campos(self) -> list[QWidget]:
-        return [self.peca, self.maquina, self.classe, self.norma, self.espessura, self.largura,
-                self.comprimento, self.fornecedor, self.operador, self.data]
-
-    @staticmethod
-    def _travar_campo(campo: QWidget, travar: bool) -> None:
-        """Modo consulta: não dá nem para começar a digitar."""
-        if isinstance(campo, QLineEdit):
-            campo.setReadOnly(travar)
-        else:
-            campo.setEnabled(not travar)
-
-    def definir_edicao(self, pode: bool) -> None:
-        self._pode_editar = pode
-        for botao in (self.usar_receita, self.botao_mais, self.botao_menos, self.botao_novo,
-                      self.botao_add_foto, self.botao_rem_foto,
-                      self.botao_salvar, self.botao_lixo, self.botao_restaurar,
-                      self.botao_excluir):
-            botao.setVisible(pode)
-        campos = self._campos() + [self.tentativas.cellWidget(n, c)
-                                   for n in range(self.tentativas.rowCount())
-                                   for c in range(1, 9)]
-        for campo in campos:
-            self._travar_campo(campo, not pode)
-        self._pintar_cadeado()
-
-    def tentar_editar(self, assumir_sinal: int | None = None) -> None:
-        usuario, computador = self.identidade
-        try:
-            dono = self.repo.tentar_editar(usuario, computador, self.agora(), assumir_sinal)
-        except ErroDeGravacao:  # banco ocupado: segue como estava e tenta no próximo sinal
-            return
-        self.aplicar_modo(dono)
-
-    def aplicar_modo(self, dono: Trava | None) -> None:
-        """dono None (e repositório livre) = esta janela edita; senão, modo consulta."""
-        pode = dono is None and not self.repo.modo_consulta
-        estava_consultando = not self._pode_editar
-        self.definir_edicao(pode)
-        self.setWindowTitle(self.titulo_janela if pode
-                            else f"{self.titulo_janela} — SOMENTE CONSULTA")
-        self.relogio.setInterval(int((INTERVALO_SINAL if pode else INTERVALO_CONSULTA)
-                                     .total_seconds() * 1000))
-        self.rotulo_modo.setProperty("clicavel", not pode)
-        self.rotulo_modo.style().unpolish(self.rotulo_modo)
-        self.rotulo_modo.style().polish(self.rotulo_modo)
-        if pode:
-            if estava_consultando:
-                self.mostrar_mensagens(ok="Edição liberada: agora você pode editar.")
-            self.pedido_enviado = False
-            self.rotulo_modo.setText("Modo edição")
-            self.rotulo_modo.setCursor(Qt.ArrowCursor)
-            self.rotulo_modo.setToolTip("")
-            return
-        self.observador.ver(dono.sinal if dono else None, self.agora())
-        texto = f"Modo consulta - {dono.usuario} - {dono.computador}" if dono else "Modo consulta"
-        if self.pedido_enviado:
-            texto += " - pedido enviado"
-        self.rotulo_modo.setText(texto)
-        self.rotulo_modo.setCursor(Qt.PointingHandCursor)
-        self.rotulo_modo.setToolTip("Outra pessoa está editando; aqui só se vê. Clique para "
-                                    "pedir que ela libere a edição.")
-
-    def pedir_edicao(self) -> None:
-        """Clique no texto do modo consulta: pede para quem edita liberar."""
-        if not self.repo.modo_consulta or self.identidade is None:
-            return
-        usuario, computador = self.identidade
-        try:
-            enviado = self.repo.pedir_edicao(usuario, computador, self.agora())
-        except ErroDeGravacao:
-            return
-        if not enviado:  # ninguém editando: já passa para edição
-            self.tentar_editar()
-            return
-        self.pedido_enviado = True
-        self.aplicar_modo(self.repo.obter_trava())
-
-    def verificar_pedido(self) -> None:
-        """A cada 5 s. Quem edita: mostra o pedido. Quem pediu: vê se foi liberado/recusado."""
-        trava = self.repo.obter_trava()
-        if not self.repo.modo_consulta:
-            if trava and trava.pedido_usuario:
-                chave = (trava.pedido_usuario, trava.pedido_computador, trava.pedido_em)
-                if chave != self._pedido_mostrado:
-                    self._pedido_mostrado = chave
-                    self._mostrar_pedido(trava)
-            return
-        if not self.pedido_enviado:
-            return
-        if trava is None:
-            self.tentar_editar()  # liberou: passa para edição
-        elif trava.pedido_usuario is None:
-            self.pedido_enviado = False
-            self.aplicar_modo(trava)
-            self.mostrar_mensagens([f"Pedido recusado: {trava.usuario} continua editando."])
-
-    def _mostrar_pedido(self, trava: Trava) -> None:
-        texto = (f"{trava.pedido_usuario} ({trava.pedido_computador}) pediu para editar o "
-                 "programa.\n\nSe liberar, este computador passa para o modo consulta.")
-        if self.tem_alteracao():
-            texto += "\n\nAtenção: há alterações digitadas e não salvas. Salve antes de liberar."
-        caixa = QMessageBox(QMessageBox.Question, "Pedido para editar", texto, parent=self)
-        liberar = caixa.addButton("Liberar agora", QMessageBox.AcceptRole)
-        caixa.addButton("Continuar editando", QMessageBox.RejectRole)
-        caixa.setModal(False)  # não trava o programa de quem está editando
-        caixa.buttonClicked.connect(lambda botao: self.responder_pedido(botao is liberar))
-        self.caixa_pedido = caixa
-        caixa.show()
-
-    def responder_pedido(self, liberar: bool) -> None:
-        if self.caixa_pedido is not None:
-            self.caixa_pedido.close()
-            self.caixa_pedido = None
-        if self.repo.modo_consulta:
-            return  # já tinha liberado (ex.: 30 minutos parado)
-        if liberar:
-            self._liberar()
-        else:
-            self.repo.recusar_pedido()
-
-    def _liberar(self) -> None:
-        self.repo.liberar_trava()
-        self.repo.modo_consulta = True
-        self.liberou_parado_em = self.agora()  # não pega de volta sozinho
-        self.aplicar_modo(None)
-
-    def eventFilter(self, objeto, evento) -> bool:  # noqa: N802 — nome exigido pelo Qt
-        if evento.type() in (QEvent.MouseButtonPress, QEvent.KeyPress, QEvent.Wheel):
-            self.ultima_atividade = self.agora()
-        return super().eventFilter(objeto, evento)
-
-    def _parado_sem_pendencia(self) -> bool:
-        """30 minutos sem mouse nem teclado e nada digitado sem salvar."""
-        return (self.agora() - self.ultima_atividade >= TEMPO_PARADO
-                and QApplication.activeModalWidget() is None and not self.tem_alteracao())
-
-    def a_cada_sinal(self) -> None:
-        """Quem edita (30 s) avisa que continua; quem consulta (10 s) relê os dados e passa
-        sozinho para edição quando ninguém mais estiver editando."""
-        agora = self.agora()
-        if not self.repo.modo_consulta:
-            if self._parado_sem_pendencia():
-                if self.caixa_pedido is not None:
-                    self.caixa_pedido.close()
-                    self.caixa_pedido = None
-                self._liberar()
-            elif not self.repo.dar_sinal(agora):
-                self.aplicar_modo(self.repo.obter_trava())  # outro assumiu: vira consulta
-            return
-        dono = self.repo.obter_trava()
-        self.observador.ver(dono.sinal if dono else None, agora)
-        # Quem liberou por estar parado só volta a editar depois de mexer no programa.
-        voltou = self.liberou_parado_em is None or self.ultima_atividade > self.liberou_parado_em
-        if voltou and (dono is None or self.observador.parado(agora)):
-            self.tentar_editar(self.observador.sinal if dono else None)
-        if self.repo.modo_consulta:
-            self.aplicar_modo(self.repo.obter_trava())
-        else:
-            self.liberou_parado_em = None
-        self.recarregar()  # quem consulta vê o que o outro PC gravou
-
     def closeEvent(self, evento) -> None:  # noqa: N802 — nome exigido pelo Qt
         self.relogio.stop()
-        self.relogio_pedido.stop()
-        if self.identidade is not None and not self.repo.modo_consulta:
-            self.repo.liberar_trava()
         super().closeEvent(evento)
