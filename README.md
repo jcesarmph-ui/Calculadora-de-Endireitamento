@@ -5,9 +5,9 @@
 ![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![PySide6](https://img.shields.io/badge/PySide6-Qt-41CD52?style=for-the-badge&logo=qt&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-rede-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
-![pytest](https://img.shields.io/badge/testes-32%20passando-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
+![pytest](https://img.shields.io/badge/testes-38%20passando-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 ![Claude Code](https://img.shields.io/badge/feito%20com-Claude%20Code-D97757?style=for-the-badge&logo=anthropic&logoColor=white)
-![Versão](https://img.shields.io/badge/versão-0.3.0-555555?style=for-the-badge)
+![Versão](https://img.shields.io/badge/versão-0.4.0-555555?style=for-the-badge)
 
 **Programa desktop que registra as tentativas de ajuste dos rolos endireitadores das linhas de
 corte transversal e *aprende* com elas: a cada chapa aprovada, sugere o ajuste certo para o
@@ -57,9 +57,9 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 
 | Item | Valor |
 |---|---|
-| Testes automáticos | 32 |
-| Linhas de código (programa + testes) | ~2.100 |
-| Fases concluídas | 2 de 3 |
+| Testes automáticos | 38 |
+| Linhas de código (programa + testes) | ~2.600 |
+| Fases concluídas | 3 de 3 |
 | Decisões registradas (ADR) | 2 |
 
 ## 📸 Telas
@@ -75,8 +75,8 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 | *Erro em vermelho e avisos em amarelo, sem janelas pulando* | *Registros salvos com o parâmetro final de cada peça* |
 | ![Receita teórica](docs/telas/04_receita_teorica.png) | ![Modo consulta](docs/telas/05_consulta.png) |
 | *Sem histórico, a receita teórica aparece com o aviso "ainda NÃO testada"* | *Modo consulta: outra pessoa edita, aqui os campos ficam travados* |
-| ![Modo claro](docs/telas/06_claro.png) | |
-| *Modo claro, escolhido por cada pessoa no botão sol/lua* | |
+| ![Modo claro](docs/telas/06_claro.png) | ![Relatórios](docs/telas/07_relatorios.png) |
+| *Modo claro, escolhido por cada pessoa no botão sol/lua* | *Relatórios: indicadores, livro de receitas e defeitos por fornecedor* |
 
 ## ⚙️ Funcionalidades
 
@@ -87,6 +87,8 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 - 🔎 **Lista** com pesquisa sem ligar para acentos e filtro por máquina
 - ✍️ **Sugestões ao digitar** norma, fornecedor e operador, para o mesmo nome não virar dois
 - 🗑️ **Lixeira** com restauração · 💾 **Backup diário** automático (30 dias)
+- 📊 **Relatórios**: tentativas até aprovar, livro de receitas aprovadas, defeitos por fornecedor
+- 📤 **Exportar para Excel** (todas as tentativas numa planilha)
 - 🔒 **Trava de edição em rede**: quem abre primeiro edita, os outros consultam e podem pedir a edição
 - 🌗 **Modo escuro "Aço Escovado" e claro "Petróleo"**, escolhido por cada pessoa
 - 📅 Calendário no campo de data · executável que abre rápido a partir da pasta da rede
@@ -180,7 +182,7 @@ erDiagram
 - [x] **Fase 1:** registro, tentativas, receita sugerida, conferência, lista, Lixeira, backup
 - [x] **Fase 2:** trava de edição para uso em rede, modo claro/escuro, executável
 - [x] **Visual próprio:** paleta e layout escolhidos entre 4 propostas
-- [ ] **Fase 3:** relatórios (receitas por máquina e material, defeitos por fornecedor)
+- [x] **Fase 3:** relatórios (receitas por máquina e material, defeitos por fornecedor) e exportação para Excel
 
 <details>
 <summary><b>Protótipo anterior</b></summary>
@@ -195,7 +197,7 @@ computador. Ela foi substituída pelo programa desktop (ver
 
 ```
 src/parametros/
-├── regras/      validação e sugestão de receita (sem tela)
+├── regras/      validação, sugestão de receita, relatórios e trava (sem tela)
 ├── dados/       banco SQLite, trava de edição e backup diário
 ├── interface/   janela, estilo, temas e ícones
 └── lancador.py  abre rápido a partir da pasta da rede

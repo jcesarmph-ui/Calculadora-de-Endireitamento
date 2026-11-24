@@ -14,3 +14,5 @@ O SVG fica como foi baixado (preto); o programa pinta na cor do tema (`interface
 | `lock_open.svg`, `lock.svg` | Modo edição / Modo consulta (canto superior direito) |
 | `search.svg` | Lupa no campo de pesquisa |
 | `expand_more.svg` | Seta das listas de opções (no lugar da setinha do Windows) |
+| `bar_chart.svg` | Barra lateral: Relatórios |
+| `download.svg` | Botão Exportar para Excel |
