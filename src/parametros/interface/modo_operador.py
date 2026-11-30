@@ -10,8 +10,9 @@ Base: maquete C (dados/ideias_visual/modo_operador.html), decisões de 2026-11-3
 
 import datetime
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
+    QApplication,
     QButtonGroup,
     QGridLayout,
     QHBoxLayout,
@@ -19,13 +20,16 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QPushButton,
     QStackedWidget,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
 
 from parametros.dados.repositorio import ConflitoDeEdicao, ErroDeGravacao, Repositorio
 from parametros.interface.componentes import CampoComSugestoes
-from parametros.interface.estilo import CORES
+from parametros.interface.estilo import CORES, aplicar_tema, estilo, tema_claro
+from parametros.interface.preferencias import gravar_tema
+from parametros.interface.tema_icones import icone
 from parametros.regras.padronizacao import padronizar
 from parametros.regras.setup import (
     DEFEITOS,
@@ -105,7 +109,16 @@ class ModoOperador(QMainWindow):
         self.mensagem = QLabel(objectName="mensagem_operador", alignment=Qt.AlignCenter,
                                wordWrap=True)
         self.passos = QStackedWidget()
-        fora.addWidget(self.titulo)
+        topo = QHBoxLayout()
+        self.botao_tema = QToolButton(objectName="botao_tema")
+        self.botao_tema.setIconSize(QSize(40, 40))
+        self.botao_tema.setMinimumSize(TOQUE, TOQUE)
+        self.botao_tema.clicked.connect(self.trocar_tema)
+        topo.addSpacing(TOQUE)  # espaço igual ao do botão, para o título ficar no meio
+        topo.addWidget(self.titulo, 1)
+        topo.addWidget(self.botao_tema)
+        self._pintar_botao_tema()
+        fora.addLayout(topo)
         fora.addWidget(self.passos, 1)
         fora.addWidget(self.mensagem)
         self.passos.addWidget(self._tela_dados())
@@ -194,7 +207,8 @@ class ModoOperador(QMainWindow):
         self.valores: list[QLabel] = []
         for n in range(3):
             caixa = QVBoxLayout()
-            caixa.addWidget(QLabel(f"J{n + 1}", alignment=Qt.AlignCenter))
+            caixa.addWidget(QLabel(f"J{n + 1}", objectName="rotulo_jogo",
+                                   alignment=Qt.AlignCenter))
             menos, mais = _botao("−", "tecla"), _botao("+", "tecla")
             valor = QLabel(objectName="jogo_operador", alignment=Qt.AlignCenter)
             menos.clicked.connect(lambda _=False, n=n: self.mudar(n, -1))
@@ -276,6 +290,20 @@ class ModoOperador(QMainWindow):
         self.ir_para(0)
 
     # ---------- comum ----------
+    def trocar_tema(self) -> None:
+        """Claro ↔ escuro na hora; a escolha fica guardada para o usuário do Windows."""
+        novo = "escuro" if tema_claro() else "claro"
+        aplicar_tema(novo)
+        gravar_tema(novo)
+        QApplication.instance().setStyleSheet(estilo() + estilo_operador())
+        self._pintar_botao_tema()
+        self.avisar(self.mensagem.text())
+
+    def _pintar_botao_tema(self) -> None:
+        claro = tema_claro()
+        self.botao_tema.setIcon(icone("dark_mode" if claro else "light_mode", CORES["titulo"]))
+        self.botao_tema.setToolTip("Mudar para modo escuro" if claro else "Mudar para modo claro")
+
     def ir_para(self, passo: int) -> None:
         self.passos.setCurrentIndex(passo)
         tentativa = len(self.registro.tentativas) + 1 if self.registro else 1
@@ -297,11 +325,13 @@ ESTILO_OPERADOR = """
 #titulo_operador {{ font-size: 26pt; font-weight: 700; color: {titulo}; padding: 10px; }}
 #modo_operador QLabel {{ font-size: 18pt; }}
 QPushButton {{ font-size: 18pt; }}
-#tecla {{ font-size: 28pt; font-weight: 700; }}
+#tecla {{ font-size: 34pt; font-weight: 700; }}
+#rotulo_jogo {{ font-size: 30pt; font-weight: 700; color: {titulo}; }}
 #jogo_operador {{ font-size: 64pt; font-weight: 700; color: {destaque}; }}
 #campo_toque, QLineEdit {{ font-size: 22pt; }}
 QPushButton#opcao_toque:checked {{ background: {destaque}; color: {fundo}; font-weight: 700; }}
-#botao_principal {{ background: {botao}; color: white; font-size: 22pt; font-weight: 700; }}
+#botao_principal {{ background: {botao}; color: white; border: none;
+                     font-size: 22pt; font-weight: 700; }}
 #botao_certo {{ background: #1b5e20; color: white; font-size: 24pt; font-weight: 700; }}
 """
 
