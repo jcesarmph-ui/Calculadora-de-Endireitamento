@@ -196,3 +196,28 @@ def sugerir(maquina: str, classe: str, espessura: float, norma: str,
 def _data_br(data: str) -> str:
     partes = data.split("-")
     return "/".join(reversed(partes)) if len(partes) == 3 else data
+
+
+# ---------- Modo operador (tablet na máquina) ----------
+# O operador informa só o mínimo; o PCP completa o resto depois ("A completar").
+
+
+def erros_operador(registro: Registro) -> list[str]:
+    """O que o operador PRECISA informar no tablet para receber a receita e salvar."""
+    faltando = [nome for nome, valor in (
+        ("seu nome", registro.operador), ("máquina", registro.maquina),
+        ("classe do material", registro.classe), ("nº da peça", registro.peca),
+        ("espessura", registro.espessura)) if valor in ("", None)]
+    lista = ["Falta: " + ", ".join(faltando) + "."] if faltando else []
+    maquina = MAQUINAS.get(registro.maquina)
+    if maquina and registro.espessura and registro.espessura > maquina.espessura_max:
+        lista.append(f"Espessura acima do máximo da {maquina.nome} "
+                     f"({maquina.espessura_max:.2f} mm)".replace(".", ",", 1) + ".")
+    return lista
+
+
+def a_completar(registro: Registro) -> list[str]:
+    """Campos que o PCP ainda precisa preencher (registro feito pelo operador)."""
+    return [nome for nome, valor in (
+        ("norma", registro.norma), ("largura", registro.largura),
+        ("comprimento", registro.comprimento)) if valor in ("", None)]
