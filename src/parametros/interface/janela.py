@@ -64,6 +64,7 @@ from parametros.regras.setup import (
     Registro,
     Resultado,
     Tentativa,
+    a_completar,
     avisos,
     erros,
     fmt_jogo,
@@ -977,6 +978,8 @@ class JanelaPrincipal(QMainWindow):
             textos = [data_br(r.data), r.peca, r.maquina, r.classe, r.norma, medidas,
                       str(len(r.tentativas)),
                       fmt_jogos(final.j1, final.j2, final.j3) if final else "Em andamento"]
+            if a_completar(r):  # veio do tablet: o PCP ainda precisa completar
+                textos[7] = "A completar · " + textos[7]
             for c, texto in enumerate(textos):
                 item = QTableWidgetItem(texto)
                 item.setData(Qt.UserRole, r.id)

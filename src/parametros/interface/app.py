@@ -18,6 +18,7 @@ from parametros.dados.repositorio import Repositorio
 from parametros.interface.componentes import FiltroRodaDoMouse
 from parametros.interface.estilo import aplicar_tema, estilo
 from parametros.interface.janela import JanelaPrincipal
+from parametros.interface.modo_operador import ModoOperador, estilo_operador
 from parametros.interface.preferencias import ler_tema
 from parametros.interface.recursos import ocultar_pasta, recurso
 
@@ -73,12 +74,18 @@ def main() -> int:
     if icone.is_file():
         app.setWindowIcon(QIcon(str(icone)))
     # Quem está usando (fica gravado como "quem salvou"): usuário do Windows e nome do PC.
-    janela = JanelaPrincipal(repositorio, pasta, identidade=(getpass.getuser(), platform.node()))
-    janela.showMaximized()
+    identidade = (getpass.getuser(), platform.node())
+    if "--operador" in sys.argv:  # tablet ao lado da máquina: tela de toque, em tela cheia
+        app.setStyleSheet(estilo() + estilo_operador())
+        janela = ModoOperador(repositorio, identidade)
+        janela.showFullScreen()
+    else:
+        janela = JanelaPrincipal(repositorio, pasta, identidade=identidade)
+        janela.showMaximized()
     # Conferência: com PARAMETROS_FOTO=<arquivo.png>, tira a foto da janela e fecha sozinho.
     foto = os.environ.get("PARAMETROS_FOTO")
     if foto:
-        def fotografar_e_sair(janela: JanelaPrincipal = janela) -> None:
+        def fotografar_e_sair(janela=janela) -> None:
             janela.grab().save(foto)
             janela.close()
         QTimer.singleShot(1500, fotografar_e_sair)
