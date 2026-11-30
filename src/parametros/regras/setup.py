@@ -221,3 +221,30 @@ def a_completar(registro: Registro) -> list[str]:
     return [nome for nome, valor in (
         ("norma", registro.norma), ("largura", registro.largura),
         ("comprimento", registro.comprimento)) if valor in ("", None)]
+
+
+def dica_correcao(maquina: str, classe: str, espessura: float, defeito: str,
+                  historico: list[Registro]) -> str | None:
+    """O que mudaram nos jogos quando o MESMO defeito foi corrigido em peças parecidas.
+
+    Só usa o histórico real (mesma máquina e classe, espessura ±0,25 mm, peça aprovada). Sem
+    nenhum caso, devolve None: nada de dica inventada.
+    """
+    mudancas: dict[tuple[int, int, int], int] = {}
+    for r in historico:
+        final = r.final()
+        if (final is None or r.maquina != maquina or r.classe != classe
+                or r.espessura is None or abs(r.espessura - espessura) > TOLERANCIA_ESPESSURA):
+            continue
+        for t in r.tentativas:
+            if t.resultado == Resultado.REPROVADA and t.defeito == defeito:
+                d = (final.j1 - t.j1, final.j2 - t.j2, final.j3 - t.j3)
+                if any(d):
+                    mudancas[d] = mudancas.get(d, 0) + 1
+    if not mudancas:
+        return None
+    total = sum(mudancas.values())
+    d, vezes = max(mudancas.items(), key=lambda m: m[1])
+    partes = [f"J{n} {fmt_jogo(v)}" for n, v in enumerate(d, 1) if v]
+    return (f"Histórico: {defeito} corrigido {total} vez(es) em peças parecidas; "
+            f"o mais comum ({vezes}×) foi mexer {', '.join(partes)}.")

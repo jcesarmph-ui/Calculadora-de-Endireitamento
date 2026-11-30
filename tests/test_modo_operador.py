@@ -57,3 +57,34 @@ def test_sem_dados_nao_avanca(tela):
     t, _ = tela
     t.mostrar_receita()
     assert t.passos.currentIndex() == 0 and "Falta" in t.mensagem.text()
+
+
+def _peca(j_falha, j_final, defeito="Coil set (curva no comprimento)", esp=2.0):
+    from parametros.regras.setup import Tentativa
+    return Registro(peca="x", maquina="CT-01", classe="Aço carbono", espessura=esp, tentativas=[
+        Tentativa(*j_falha, defeito=defeito),
+        Tentativa(*j_final, defeito="Plana / OK", resultado=Resultado.APROVADA)])
+
+
+def test_dica_correcao_so_do_historico():
+    from parametros.regras.setup import dica_correcao
+    hist = [_peca((-6, -3, 0), (-7, -3, 0)), _peca((-5, -2, 0), (-6, -2, 0)),
+            _peca((-6, -3, 0), (-6, -2, 0)), _peca((-6, -3, 0), (-8, -3, 0), esp=3.0)]
+    dica = dica_correcao("CT-01", "Aço carbono", 2.0, "Coil set (curva no comprimento)", hist)
+    assert "3 vez(es)" in dica and "(2×)" in dica and "J1 -1" in dica
+    assert dica_correcao("CT-04", "Aço carbono", 2.0, "Coil set (curva no comprimento)",
+                         hist) is None
+    assert dica_correcao("CT-01", "Aço carbono", 2.0, "Ondulação de borda", hist) is None
+
+
+def test_norma_opcional_vai_para_o_registro(tela):
+    t, repo = tela
+    t.operador.setText("Ana")
+    t.maquina.buttons()[0].setChecked(True)
+    t.classe.buttons()[0].setChecked(True)
+    t.peca.setText("P-11")
+    t.espessura.setText("2")
+    t.norma.setText("SAE 1020")
+    t.mostrar_receita()
+    t.registrar("Plana / OK")
+    assert repo.registros()[0].norma == "SAE 1020"
