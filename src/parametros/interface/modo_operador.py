@@ -40,6 +40,7 @@ from parametros.regras.setup import (
     Registro,
     Resultado,
     Tentativa,
+    dica_correcao,
     erros_operador,
     fmt_jogo,
     sugerir,
@@ -146,11 +147,18 @@ class ModoOperador(QMainWindow):
         esquerda.addLayout(fila)
         self.peca = CampoComSugestoes()
         self.espessura = CampoComSugestoes()
+        self.norma = CampoComSugestoes()
+        self.norma.setObjectName("campo_toque")
+        self.norma.setMinimumHeight(TOQUE)
+        self.norma.setPlaceholderText("Opcional — se não souber, o PCP completa")
+        self.norma.definir_nomes(self.repositorio.nomes_usados("norma"))
         for rotulo, campo in (("Nº da peça", self.peca), ("Espessura (mm)", self.espessura)):
             campo.setObjectName("campo_toque")
             campo.setMinimumHeight(TOQUE)
             esquerda.addWidget(QLabel(rotulo))
             esquerda.addWidget(campo)
+        esquerda.addWidget(QLabel("Norma do material (opcional)"))
+        esquerda.addWidget(self.norma)
         self.operador.setMinimumHeight(TOQUE)
         esquerda.addStretch()
         self.ver_receita = _botao("VER RECEITA", "botao_principal")
@@ -182,7 +190,9 @@ class ModoOperador(QMainWindow):
                               self.repositorio.nomes_usados("operador"))
         return Registro(peca=self.peca.text().strip(), maquina=_escolhido(self.maquina),
                         classe=_escolhido(self.classe), espessura=espessura,
-                        operador=operador, data=datetime.date.today().isoformat())
+                        operador=operador,
+                        norma=padronizar(self.norma.text(), self.repositorio.nomes_usados("norma")),
+                        data=datetime.date.today().isoformat())
 
     def mostrar_receita(self) -> None:
         registro = self._ler_dados()
@@ -190,9 +200,10 @@ class ModoOperador(QMainWindow):
         if problemas:
             self.avisar(" ".join(problemas), erro=True)
             return
-        sugestao = sugerir(registro.maquina, registro.classe, registro.espessura, "",
+        sugestao = sugerir(registro.maquina, registro.classe, registro.espessura, registro.norma,
                            self.repositorio.registros())
         self.registro = registro
+        self.correcao.hide()
         self.jogos = [sugestao.j1, sugestao.j2, sugestao.j3]
         self.velocidade = sugestao.velocidade
         self.origem.setText(sugestao.origem + ("" if sugestao.testada else
@@ -221,6 +232,10 @@ class ModoOperador(QMainWindow):
         coluna.addLayout(fila, 1)
         self.origem = QLabel(objectName="dica", alignment=Qt.AlignCenter, wordWrap=True)
         coluna.addWidget(self.origem)
+        self.correcao = QLabel(objectName="dica_correcao", alignment=Qt.AlignCenter,
+                               wordWrap=True)
+        coluna.addWidget(self.correcao)
+        self.correcao.hide()
         botoes = QHBoxLayout()
         voltar = _botao("Voltar")
         voltar.clicked.connect(lambda: self.ir_para(0))
@@ -280,13 +295,18 @@ class ModoOperador(QMainWindow):
             self.avisar(f"Peça {r.peca} salva como aprovada. Obrigado!", certo=True)
         else:
             self.ir_para(1)  # próxima tentativa começa com os mesmos J1/J2/J3
+            dica = dica_correcao(r.maquina, r.classe, r.espessura, defeito,
+                                 self.repositorio.registros())
+            self.correcao.setText(dica or "")
+            self.correcao.setVisible(bool(dica))
             self.avisar(f"Tentativa {len(r.tentativas)} salva ({defeito}). "
                         "Ajuste os jogos e corte de novo.")
 
     def novo(self) -> None:
         self.registro = None
-        for campo in (self.peca, self.espessura):
+        for campo in (self.peca, self.espessura, self.norma):
             campo.clear()
+        self.correcao.hide()
         self.ir_para(0)
 
     # ---------- comum ----------
@@ -325,6 +345,7 @@ ESTILO_OPERADOR = """
 #titulo_operador {{ font-size: 26pt; font-weight: 700; color: {titulo}; padding: 10px; }}
 #modo_operador QLabel {{ font-size: 18pt; }}
 QPushButton {{ font-size: 18pt; }}
+#dica_correcao {{ font-size: 18pt; font-weight: 700; color: {destaque}; }}
 #tecla {{ font-size: 34pt; font-weight: 700; }}
 #rotulo_jogo {{ font-size: 30pt; font-weight: 700; color: {titulo}; }}
 #jogo_operador {{ font-size: 64pt; font-weight: 700; color: {destaque}; }}
