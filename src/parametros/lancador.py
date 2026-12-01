@@ -133,7 +133,8 @@ def main() -> int:
     except OSError:
         pass  # sem cópia local: abre direto da rede (mais devagar, mas abre)
     ambiente = dict(os.environ, PARAMETROS_DADOS=str(dados))
-    processo = subprocess.Popen([str(exe)], env=ambiente, cwd=str(exe.parent))
+    # Repassa o que veio na linha de comando (ex.: --operador, no atalho do tablet).
+    processo = subprocess.Popen([str(exe), *sys.argv[1:]], env=ambiente, cwd=str(exe.parent))
     if os.environ.get("PARAMETROS_FOTO"):  # conferência do pacote: espera o programa fechar
         processo.wait()
     return 0
