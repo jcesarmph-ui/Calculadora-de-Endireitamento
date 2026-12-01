@@ -66,6 +66,13 @@ def main() -> int:
     shutil.copytree(lancador, PACOTE)
     shutil.copytree(programa, PACOTE / "programa")
     shutil.rmtree(TRABALHO, ignore_errors=True)
+    # Tablet ao lado da máquina: abre direto na tela de toque. Usa o caminho do próprio arquivo
+    # (%~dp0), então funciona em qualquer pasta; no tablet, basta um atalho para este arquivo.
+    (PACOTE / f"{NOME} - Modo operador.cmd").write_text(
+        # Só letras sem acento (o cmd lê o arquivo com outra tabela e erraria o "â") e abre o
+        # .exe que estiver na pasta, então continua valendo se o .exe for renomeado.
+        '@for %%f in ("%~dp0*.exe") do @start "" "%%f" --operador & exit /b' + chr(13) + chr(10),
+        encoding="ascii", newline="")
     print(f"\nGerado: {PACOTE}\n  versão {versao}")
     return 0
 
