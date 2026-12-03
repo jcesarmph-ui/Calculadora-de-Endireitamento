@@ -15,7 +15,7 @@ próximo material parecido, na mesma máquina.**
 
 [Visão geral](#-visão-geral) · [Em números](#-em-números) · [Telas](#-telas) ·
 [Funcionalidades](#-funcionalidades) · [Como a sugestão funciona](#-como-a-sugestão-funciona) ·
-[Arquitetura](#️-arquitetura) · [Roteiro](#️-como-foi-desenvolvido)
+[Arquitetura](#️-arquitetura) · [Roteiro](#️-roteiro)
 
 </div>
 
@@ -176,13 +176,8 @@ erDiagram
     }
 ```
 
-## 🛠️ Como foi desenvolvido
+## 🗺️ Roteiro
 
-- Camadas separadas e testes automáticos desde o primeiro dia
-- Fotos das telas geradas por script com dados fictícios
-- Decisões de arquitetura em [`docs/decisoes`](docs/decisoes)
-
-**Roteiro**
 - [x] **Fase 1:** registro, tentativas, receita sugerida, conferência, lista, Lixeira, backup
 - [x] **Fase 2:** uso em rede, modo claro/escuro, executável (a trava do programa inteiro virou aviso por peça na 0.7.0)
 - [x] **Visual próprio:** paleta e layout escolhidos entre 4 propostas
@@ -205,7 +200,6 @@ src/parametros/
 ├── dados/       banco SQLite (versão por peça), fotos e backup diário
 ├── interface/   janela, estilo, temas e ícones
 └── lancador.py  abre rápido a partir da pasta da rede
-empacotamento/   geração do executável
 tests/           testes automáticos (dados fictícios)
 docs/            decisões (ADR) e fotos das telas
 ```
