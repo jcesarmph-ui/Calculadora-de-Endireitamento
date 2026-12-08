@@ -5,15 +5,16 @@
 ![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![PySide6](https://img.shields.io/badge/PySide6-Qt-41CD52?style=for-the-badge&logo=qt&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-rede-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
-![pytest](https://img.shields.io/badge/testes-49%20passando-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
+![pytest](https://img.shields.io/badge/testes-55%20passando-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 ![Claude Code](https://img.shields.io/badge/feito%20com-Claude%20Code-D97757?style=for-the-badge&logo=anthropic&logoColor=white)
-![Versão](https://img.shields.io/badge/versão-0.8.0-555555?style=for-the-badge)
+![Versão](https://img.shields.io/badge/versão-0.9.1-555555?style=for-the-badge)
 
 **Programa desktop que registra as tentativas de ajuste dos rolos endireitadores das linhas de
 corte transversal e *aprende* com elas: a cada chapa aprovada, sugere o ajuste certo para o
 próximo material parecido, na mesma máquina.**
 
-[Visão geral](#-visão-geral) · [Em números](#-em-números) · [Telas](#-telas) ·
+[Visão geral](#-visão-geral) · [Em números](#-em-números) · [Levantamento de dados](#-levantamento-de-dados) ·
+[Tablet na produção](#-tablet-na-produção) · [Telas](#-telas) ·
 [Funcionalidades](#-funcionalidades) · [Como a sugestão funciona](#-como-a-sugestão-funciona) ·
 [Arquitetura](#️-arquitetura) · [Roteiro](#️-roteiro)
 
@@ -57,10 +58,104 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 
 | Item | Valor |
 |---|---|
-| Testes automáticos | 49 |
-| Linhas de código (programa + testes) | ~3.100 |
+| Testes automáticos | 55 |
+| Linhas de código (programa + testes) | ~3.400 |
+| Colunas de dados coletadas por tentativa | 29 |
+| Máquinas atendidas | 2 (CT-01 e CT-04) |
+| Situação | **em uso na produção**, em tablet |
 | Fases concluídas | 3 de 3 |
 | Decisões registradas (ADR) | 3 |
+
+## 🔬 Levantamento de dados
+
+Antes de sugerir qualquer receita, o programa precisava de **histórico confiável**. Como esse
+histórico não existia, o primeiro passo foi **planejar a coleta**: uma planilha própria, desenhada a
+partir do que o programa precisa para aprender, usada nas máquinas para registrar cada ajuste dos
+rolos. Os dados levantados abastecem o programa, que passa a devolver receitas baseadas no que
+realmente funcionou em cada máquina.
+
+```mermaid
+flowchart LR
+    A[🏭 Ajuste na máquina<br/>CT-01 / CT-04] --> B[📋 Planilha de coleta<br/>1 linha = 1 tentativa]
+    B --> C[🧹 Dados padronizados<br/>listas fixas + validações]
+    C --> D[(🗃️ Histórico do programa)]
+    D --> E[🧮 Receita sugerida<br/>J1 / J2 / J3]
+    E --> A
+    B --> F[📊 Indicadores<br/>linha de base antes × depois]
+```
+
+### 🧩 Como os dados são capturados
+
+![Planilha de coleta: dados da peça e da bobina](docs/telas/planilha_coleta_1.png)
+![Planilha de coleta: ajuste, resultado, tempo e perda](docs/telas/planilha_coleta_2.png)
+*A aba "Coleta" da planilha, aqui com linhas fictícias: uma peça que precisou de 3 tentativas, uma
+com ordem dos jogos trocada (célula amarela) e as aprovadas em verde.*
+
+| Princípio | Como aparece na planilha |
+|---|---|
+| **Uma linha = uma tentativa** | Todas as tentativas da mesma peça levam o mesmo Nº do registro: o formato "longo", pronto para filtrar, agrupar e comparar |
+| **Mesmos nomes do programa** | Classe do material, defeito, resultado e posição na bobina saem de **listas fixas**: nada de "Coil set" escrito de três jeitos |
+| **Validação na digitação** | Largura acima do máximo da máquina, ordem dos jogos fora da cascata (J1 ≤ J2 ≤ J3) e defeitos que os rolos não corrigem ficam **em amarelo na hora** |
+| **Um jogo por vez** | A regra de mexer só em 1 ponto por tentativa vira dado limpo: dá para saber **o que mudou e o efeito** |
+| **Variáveis que explicam o resultado** | Fornecedor, corrida, posição na bobina e limite de escoamento (MPa) entram junto com a receita |
+| **Planicidade aparente** | O "teste de corte" registra se a chapa plana empenou depois do laser/plasma: o resultado real, não só o visual |
+| **Tempo e perda** | Início e fim do ajuste, chapas perdidas e foto da chapa: base para medir o ganho depois |
+
+![Indicadores calculados pela planilha](docs/telas/planilha_indicadores.png)
+*A aba "Indicadores" se calcula sozinha a partir da coleta (valores de exemplo fictícios).*
+
+Os indicadores formam a **linha de base** do "antes": média de tentativas até aprovar, percentual de
+peças aprovadas na 1ª tentativa, tempo médio de ajuste e chapas perdidas, por máquina. Com as receitas
+sugeridas em uso, o mesmo cálculo mostra o "depois".
+
+<details>
+<summary><b>Abas da planilha</b></summary>
+
+| Aba | Função |
+|---|---|
+| Como preencher | Passo a passo, descrição de cada campo e um exemplo completo |
+| Coleta | 500 linhas prontas, 29 colunas agrupadas em Peça · Bobina · Ajuste · Resultado · Tempo e perda |
+| Indicadores | Linha de base calculada por fórmulas, geral e por máquina, e contagem de defeitos |
+| Receitas iniciais | Ponto de partida teórico do procedimento, marcado como **ainda não calibrado** |
+| Listas | Opções permitidas, idênticas às do programa |
+
+</details>
+
+## 📱 Tablet na produção
+
+O programa roda em um **tablet Windows na linha de corte**, com uma tela própria para o operador:
+botões grandes, uso por toque e **só três passos**. O operador registra o ajuste na hora, no lugar
+de anotar para outra pessoa digitar depois, e **recebe a receita sugerida** para a peça.
+
+![Tela da peça no tablet](docs/telas/tablet_1_peca.png)
+*Passo 1: nome, máquina, classe do aço, número da peça e espessura, tudo por toque.*
+
+| | |
+|---|---|
+| ![Receita no tablet](docs/telas/tablet_2_receita.png) | ![Resultado no tablet](docs/telas/tablet_3_resultado.png) |
+| *Passo 2: receita sugerida (J1/J2/J3) com a origem, ajustável com + e −* | *Passo 3: como saiu a chapa, com um toque no defeito ou "Plana / OK"* |
+
+![Modo claro no tablet](docs/telas/tablet_claro_1.png)
+*Modo claro e escuro, escolhido no botão sol/lua.*
+
+> As imagens são capturas da tela do tablet com um banco **100% fictício**.
+
+```mermaid
+flowchart LR
+    T[📱 Operador no tablet] -->|registra a tentativa| B[(🗃️ Banco único na rede)]
+    B -->|receita aprovada na mesma máquina| T
+    B --> P[💻 PCP: completa norma, largura<br/>e comprimento, acompanha relatórios]
+    P --> B
+```
+
+- 👆 **Feito para toque**: botões grandes e o mínimo de digitação (só número da peça e espessura)
+- 🧮 **Receita na hora**: a sugestão vem do histórico da coleta e das peças já aprovadas
+- 🧾 **Registro incompleto não se perde**: o que o operador não sabe fica como **"A completar"** para o PCP
+- 🔗 **Mesmo banco do PCP**: tablet e computador enxergam os mesmos registros, e o histórico cresce a cada chapa aprovada
+- 💡 **Dica de correção só com dado real**: o programa sugere o próximo ajuste apenas quando o histórico confirma
+
+**O ciclo fecha assim:** a coleta deu o ponto de partida, o tablet na produção alimenta o banco a
+cada peça, e cada peça aprovada melhora a sugestão da próxima.
 
 ## 📸 Telas
 
@@ -95,6 +190,8 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 - 📤 **Exportar para Excel** (todas as tentativas numa planilha)
 - 👥 **Uso em rede sem bloqueio**: todos editam; se duas pessoas salvarem a mesma peça, o programa avisa quem salvou e pergunta o que fazer
 - 🌗 **Modo escuro "Petróleo Noturno" e claro "Petróleo em Cartões"**, escolhido por cada pessoa
+- 📱 **Modo operador** para tablet: 3 passos por toque, receita na hora, registro "A completar" para o PCP
+- 📋 **Planilha de coleta** que gerou o histórico inicial, com validações e indicadores de linha de base
 - 📅 Calendário no campo de data · executável que abre rápido a partir da pasta da rede
 
 ## 🧠 Como a sugestão funciona
@@ -182,6 +279,9 @@ erDiagram
 - [x] **Fase 2:** uso em rede, modo claro/escuro, executável (a trava do programa inteiro virou aviso por peça na 0.7.0)
 - [x] **Visual próprio:** paleta e layout escolhidos entre 4 propostas
 - [x] **Fase 3:** relatórios (receitas por máquina e material, defeitos por fornecedor) e exportação para Excel
+- [x] **Levantamento de dados:** planilha de coleta padronizada nas máquinas, formando o histórico do programa
+- [x] **Modo operador:** tela de toque para o tablet, em uso na produção
+- [ ] **Próximos passos:** biblioteca de normas a partir do escoamento coletado e medição do "depois" (tentativas, tempo de ajuste e refugo)
 
 <details>
 <summary><b>Protótipo anterior</b></summary>
@@ -206,7 +306,7 @@ docs/            decisões (ADR) e fotos das telas
 
 ## 💼 Competências
 
-Modelagem de um processo industrial em regras de software · Python · interface desktop ·
+Levantamento e padronização de dados de processo · modelagem de um processo industrial em regras de software · Python · interface desktop ·
 banco de dados em rede · testes automáticos · desenvolvimento com IA.
 
 ---
