@@ -66,9 +66,9 @@ sheet comes out flat and warps later during laser/plasma cutting.
 
 | Task | ⏳ Before | ⚡ After | 📉 Gain |
 |---|---|---|---|
-| Recording and analysing leveling adjustments | Not done (what was learned got lost) | Every attempt recorded, with a **suggested recipe** from sheets already approved | 🆕 New practice: it now exists |
+| Setting the roll parameters (3 sets) | By **trial and error**, until a reasonable result was reached | **Instant**: the program suggests the best possible combination from sheets already approved | ⚡ From repeated attempts to an on-the-spot suggestion |
 
-Since the activity simply did not exist, there is no previous time to compare against. The gain is having history, a suggested recipe and instant checks, which tends to reduce attempts per setup and scrapped sheets.
+Before, the time depended on how many attempts it took to reach a reasonable result; now the suggestion is immediate and what is learned from each adjustment stays in the history, which tends to reduce attempts per setup and scrapped sheets.
 
 > No measured time: the gain here is in **quality, visibility and integration**.
 
