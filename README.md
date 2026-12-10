@@ -66,9 +66,9 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 
 | Tarefa | ⏳ Antes | ⚡ Depois | 📉 Ganho |
 |---|---|---|---|
-| Registro e análise dos ajustes de endireitamento | Não era feito (o que se aprendia se perdia) | Cada tentativa registrada, com **receita sugerida** das chapas já aprovadas | 🆕 Prática nova: passou a existir |
+| Definir os parâmetros dos rolos (3 jogos) | Por **tentativa e erro**, até chegar a um resultado razoável | **Instantâneo**: o programa sugere a melhor combinação possível a partir das chapas já aprovadas | ⚡ De tentativas repetidas para uma sugestão na hora |
 
-Como a atividade simplesmente não existia, não há tempo anterior para comparar. O ganho está em passar a ter histórico, receita sugerida e conferência na hora, o que tende a reduzir tentativas por setup e chapa perdida.
+Antes, o tempo variava conforme o número de tentativas até o resultado ficar razoável; agora a sugestão é imediata e o conhecimento de cada ajuste fica guardado no histórico, o que tende a reduzir tentativas por setup e chapa perdida.
 
 > Sem tempo medido: o ganho aqui é de **qualidade, visibilidade e integração**.
 
