@@ -44,26 +44,9 @@ next similar material, on the same machine.**
 | Old records stayed in each PC's browser | Desktop program with a network database and daily backup | Nothing is lost when the browser is cleared |
 | Adjustment mistakes only showed up on the sheet | Instant checks: machine limits, set order, defects the rolls cannot correct | Warnings before the mistake happens |
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#ffffff','lineColor':'#d4a373','secondaryColor':'#8957e5','tertiaryColor':'#2ea043','fontSize':'15px','cScale0':'#1f6feb','cScale1':'#8957e5','cScale2':'#2ea043','cScale3':'#db2777','cScale4':'#0ea5a5','cScale5':'#f59e0b','cScale6':'#ef4444','cScale7':'#64748b','cScaleLabel0':'#fff','cScaleLabel1':'#fff','cScaleLabel2':'#fff','cScaleLabel3':'#fff','cScaleLabel4':'#fff','cScaleLabel5':'#fff','cScaleLabel6':'#fff','cScaleLabel7':'#fff'}}}%%
-mindmap
-  root((Parameter Calculator))
-    Record
-      Part data
-      Attempts J1 J2 J3
-      Camber and defect
-    Calculator
-      Learned recipe
-      Theoretical recipe
-    Checks
-      Machine limits
-      Set cascade
-      Uncorrectable defects
-    Safety
-      Network database
-      Daily backup
-      Recycle bin
-```
+<p align="center">
+  <img src="docs/img/mm_README_en_1.svg" alt="Diagram 1"/>
+</p>
 
 **Goals:** standardize the setup, reduce adjustment time and avoid *apparent flatness*, when the
 sheet comes out flat and warps later during laser/plasma cutting.
@@ -117,30 +100,9 @@ exist, the first step was to **plan the collection**: a dedicated spreadsheet, d
 the program needs in order to learn, used at the machines to record every roll adjustment. The data
 collected feeds the program, which then returns recipes based on what really worked on each machine.
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#ffffff','lineColor':'#d4a373','secondaryColor':'#8957e5','tertiaryColor':'#2ea043','fontSize':'15px','cScale0':'#1f6feb','cScale1':'#8957e5','cScale2':'#2ea043','cScale3':'#db2777','cScale4':'#0ea5a5','cScale5':'#f59e0b','cScale6':'#ef4444','cScale7':'#64748b','cScaleLabel0':'#fff','cScaleLabel1':'#fff','cScaleLabel2':'#fff','cScaleLabel3':'#fff','cScaleLabel4':'#fff','cScaleLabel5':'#fff','cScaleLabel6':'#fff','cScaleLabel7':'#fff'}}}%%
-flowchart LR
-    A[🏭 Adjustment at the machine<br/>CT-01 / CT-04] --> B[📋 Collection spreadsheet<br/>1 row = 1 attempt]
-    B --> C[🧹 Standardized data<br/>fixed lists + validations]
-    C --> D[(🗃️ Program history)]
-    D --> E[🧮 Suggested recipe<br/>J1 / J2 / J3]
-    E --> A
-    B --> F[📊 Indicators<br/>baseline before × after]
-    classDef cor0 fill:#1f6feb,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor1 fill:#8957e5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor2 fill:#2ea043,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor3 fill:#db2777,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor4 fill:#0ea5a5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor5 fill:#f59e0b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor6 fill:#ef4444,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor7 fill:#64748b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    class A cor0
-    class B cor1
-    class C cor2
-    class D cor3
-    class E cor4
-    class F cor5
-```
+<p align="center">
+  <img src="docs/img/mm_README_en_2.svg" alt="Diagram 2"/>
+</p>
 
 ### 🧩 How the data is captured
 
@@ -201,25 +163,9 @@ recipe** for the part.
 
 > The images are captures of the tablet screen with a **100% fictitious** database.
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#ffffff','lineColor':'#d4a373','secondaryColor':'#8957e5','tertiaryColor':'#2ea043','fontSize':'15px','cScale0':'#1f6feb','cScale1':'#8957e5','cScale2':'#2ea043','cScale3':'#db2777','cScale4':'#0ea5a5','cScale5':'#f59e0b','cScale6':'#ef4444','cScale7':'#64748b','cScaleLabel0':'#fff','cScaleLabel1':'#fff','cScaleLabel2':'#fff','cScaleLabel3':'#fff','cScaleLabel4':'#fff','cScaleLabel5':'#fff','cScaleLabel6':'#fff','cScaleLabel7':'#fff'}}}%%
-flowchart LR
-    T[📱 Operator on the tablet] -->|records the attempt| B[(🗃️ Single network database)]
-    B -->|recipe approved on the same machine| T
-    B --> P[💻 PCP: completes standard, width<br/>and length, follows reports]
-    P --> B
-    classDef cor0 fill:#1f6feb,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor1 fill:#8957e5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor2 fill:#2ea043,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor3 fill:#db2777,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor4 fill:#0ea5a5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor5 fill:#f59e0b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor6 fill:#ef4444,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor7 fill:#64748b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    class T cor0
-    class B cor1
-    class P cor2
-```
+<p align="center">
+  <img src="docs/img/mm_README_en_3.svg" alt="Diagram 3"/>
+</p>
 
 - 👆 **Made for touch**: large buttons and minimal typing (only part number and thickness)
 - 🧮 **Instant recipe**: the suggestion comes from the collection history and from already approved parts
@@ -323,27 +269,9 @@ for the next one.
 
 ## 🧠 How the suggestion works
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#ffffff','lineColor':'#d4a373','secondaryColor':'#8957e5','tertiaryColor':'#2ea043','fontSize':'15px','cScale0':'#1f6feb','cScale1':'#8957e5','cScale2':'#2ea043','cScale3':'#db2777','cScale4':'#0ea5a5','cScale5':'#f59e0b','cScale6':'#ef4444','cScale7':'#64748b','cScaleLabel0':'#fff','cScaleLabel1':'#fff','cScaleLabel2':'#fff','cScaleLabel3':'#fff','cScaleLabel4':'#fff','cScaleLabel5':'#fff','cScaleLabel6':'#fff','cScaleLabel7':'#fff'}}}%%
-flowchart TD
-    A[Machine + steel class + thickness] --> B{Is there an APPROVED sheet<br/>on the same machine and class,<br/>thickness ±0.25 mm?}
-    B -- yes --> C[Prefers the same standard<br/>and then the most recent]
-    C --> D[🟢 Learned recipe<br/>shows which part it came from]
-    B -- no --> E[⚪ Theoretical recipe from the procedure<br/>with warning: NOT yet tested]
-    classDef cor0 fill:#1f6feb,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor1 fill:#8957e5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor2 fill:#2ea043,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor3 fill:#db2777,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor4 fill:#0ea5a5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor5 fill:#f59e0b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor6 fill:#ef4444,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor7 fill:#64748b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    class A cor0
-    class B cor1
-    class C cor2
-    class D cor3
-    class E cor4
-```
+<p align="center">
+  <img src="docs/img/mm_README_en_4.svg" alt="Diagram 4"/>
+</p>
 
 <details>
 <summary><b>Checking rules</b></summary>
@@ -364,29 +292,9 @@ flowchart TD
 
 ## 🏛️ Architecture
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#ffffff','lineColor':'#d4a373','secondaryColor':'#8957e5','tertiaryColor':'#2ea043','fontSize':'15px','cScale0':'#1f6feb','cScale1':'#8957e5','cScale2':'#2ea043','cScale3':'#db2777','cScale4':'#0ea5a5','cScale5':'#f59e0b','cScale6':'#ef4444','cScale7':'#64748b','cScaleLabel0':'#fff','cScaleLabel1':'#fff','cScaleLabel2':'#fff','cScaleLabel3':'#fff','cScaleLabel4':'#fff','cScaleLabel5':'#fff','cScaleLabel6':'#fff','cScaleLabel7':'#fff'}}}%%
-flowchart LR
-    I[Interface<br/>PySide6] --> R[Rules<br/>validation + suggestion]
-    I --> D[Data<br/>SQLite repository]
-    D --> B[(Database in the<br/>network folder)]
-    D --> K[backup/<br/>daily copy]
-    L[Network launcher] -->|copies to the PC| I
-    classDef cor0 fill:#1f6feb,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor1 fill:#8957e5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor2 fill:#2ea043,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor3 fill:#db2777,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor4 fill:#0ea5a5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor5 fill:#f59e0b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor6 fill:#ef4444,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    classDef cor7 fill:#64748b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
-    class I cor0
-    class R cor1
-    class D cor2
-    class B cor3
-    class K cor4
-    class L cor5
-```
+<p align="center">
+  <img src="docs/img/mm_README_en_5.svg" alt="Diagram 5"/>
+</p>
 
 The business rules do not know the screen: they are tested on their own. The database sits behind a
 repository class, so it can be swapped in the future without touching the rest.
@@ -404,33 +312,9 @@ repository class, so it can be swapped in the future without touching the rest.
 
 ### 🗃️ Data model
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#ffffff','lineColor':'#d4a373','secondaryColor':'#8957e5','tertiaryColor':'#2ea043','fontSize':'15px','cScale0':'#1f6feb','cScale1':'#8957e5','cScale2':'#2ea043','cScale3':'#db2777','cScale4':'#0ea5a5','cScale5':'#f59e0b','cScale6':'#ef4444','cScale7':'#64748b','cScaleLabel0':'#fff','cScaleLabel1':'#fff','cScaleLabel2':'#fff','cScaleLabel3':'#fff','cScaleLabel4':'#fff','cScaleLabel5':'#fff','cScaleLabel6':'#fff','cScaleLabel7':'#fff'}}}%%
-erDiagram
-    REGISTROS ||--o{ TENTATIVAS : has
-    REGISTROS {
-        int id
-        text peca
-        text maquina
-        text classe
-        text norma
-        real espessura
-        real largura
-        real comprimento
-        text data
-        text excluido_em "filled = Recycle bin"
-    }
-    TENTATIVAS {
-        int ordem
-        int j1
-        int j2
-        int j3
-        text velocidade
-        text defeito
-        real flecha
-        text resultado
-    }
-```
+<p align="center">
+  <img src="docs/img/mm_README_en_6.svg" alt="Diagram 6"/>
+</p>
 
 <img width="100%" src="docs/img/ce_en_sec_10.svg" alt=""/>
 
