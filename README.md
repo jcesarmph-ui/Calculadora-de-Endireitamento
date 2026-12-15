@@ -6,7 +6,12 @@
 
 <div align="center">
 
-# 🧮 Calculadora de Parâmetros — Endireitamento de Chapas
+<img width="100%" src="docs/img/ce_pt_hero.svg" alt="Calculadora de Parâmetros"/>
+
+<p align="center">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=19&pause=1200&color=58A6FF&center=true&vCenter=true&width=820&lines=De+tentativa+e+erro+para+sugest%C3%A3o+instant%C3%A2nea%3BReceita+vinda+de+chapa+j%C3%A1+aprovada%3BEvita+a+falsa+planicidade%3BEm+uso+na+produ%C3%A7%C3%A3o%2C+em+tablet" alt=""/>
+</p>
+
 
 ![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![PySide6](https://img.shields.io/badge/PySide6-Qt-41CD52?style=for-the-badge&logo=qt&logoColor=white)
@@ -28,6 +33,8 @@ próximo material parecido, na mesma máquina.**
 
 ---
 
+<img width="100%" src="docs/img/ce_pt_sec_1.svg" alt=""/>
+
 ## 🎯 Visão Geral
 
 | ❌ Problema | 💡 Solução | ✅ Resultado |
@@ -38,6 +45,7 @@ próximo material parecido, na mesma máquina.**
 | Erros de ajuste só apareciam na chapa | Conferência na hora: limites da máquina, ordem dos jogos, defeitos que os rolos não corrigem | Avisos antes de errar |
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#ffffff','lineColor':'#d4a373','secondaryColor':'#8957e5','tertiaryColor':'#2ea043','fontSize':'15px','cScale0':'#1f6feb','cScale1':'#8957e5','cScale2':'#2ea043','cScale3':'#db2777','cScale4':'#0ea5a5','cScale5':'#f59e0b','cScale6':'#ef4444','cScale7':'#64748b','cScaleLabel0':'#fff','cScaleLabel1':'#fff','cScaleLabel2':'#fff','cScaleLabel3':'#fff','cScaleLabel4':'#fff','cScaleLabel5':'#fff','cScaleLabel6':'#fff','cScaleLabel7':'#fff'}}}%%
 mindmap
   root((Calculadora de Parâmetros))
     Registro
@@ -62,6 +70,8 @@ quando a chapa sai plana e empena depois no corte a laser/plasma.
 
 ---
 
+<img width="100%" src="docs/img/ce_pt_sec_2.svg" alt=""/>
+
 ## ⏱️ Impacto: antes × depois
 
 | Tarefa | ⏳ Antes | ⚡ Depois | 📉 Ganho |
@@ -74,7 +84,17 @@ Antes, o tempo variava conforme o número de tentativas até o resultado ficar r
 
 ---
 
+<img width="100%" src="docs/img/ce_pt_sec_3.svg" alt=""/>
+
 ## 📊 Em números
+
+<table>
+<tr><td width="33%"><img src="docs/img/ce_pt_card_1.svg" alt="55 Testes automáticos"/></td><td width="33%"><img src="docs/img/ce_pt_card_2.svg" alt="~3.400 Linhas de código"/></td><td width="33%"><img src="docs/img/ce_pt_card_3.svg" alt="29 Colunas de dados coletadas"/></td></tr>
+<tr><td width="33%"><img src="docs/img/ce_pt_card_4.svg" alt="2 Máquinas atendidas"/></td><td width="33%"><img src="docs/img/ce_pt_card_5.svg" alt="3 Fases concluídas"/></td><td width="33%"><img src="docs/img/ce_pt_card_6.svg" alt="3 Decisões registradas"/></td></tr>
+</table>
+
+<details>
+<summary><b>📋 Ver todos os números com explicação</b></summary>
 
 | Item | Valor |
 |---|---|
@@ -86,6 +106,10 @@ Antes, o tempo variava conforme o número de tentativas até o resultado ficar r
 | Fases concluídas | 3 de 3 |
 | Decisões registradas (ADR) | 3 |
 
+</details>
+
+<img width="100%" src="docs/img/ce_pt_sec_4.svg" alt=""/>
+
 ## 🔬 Levantamento de dados
 
 Antes de sugerir qualquer receita, o programa precisava de **histórico confiável**. Como esse
@@ -95,6 +119,7 @@ rolos. Os dados levantados abastecem o programa, que passa a devolver receitas b
 realmente funcionou em cada máquina.
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#ffffff','lineColor':'#d4a373','secondaryColor':'#8957e5','tertiaryColor':'#2ea043','fontSize':'15px','cScale0':'#1f6feb','cScale1':'#8957e5','cScale2':'#2ea043','cScale3':'#db2777','cScale4':'#0ea5a5','cScale5':'#f59e0b','cScale6':'#ef4444','cScale7':'#64748b','cScaleLabel0':'#fff','cScaleLabel1':'#fff','cScaleLabel2':'#fff','cScaleLabel3':'#fff','cScaleLabel4':'#fff','cScaleLabel5':'#fff','cScaleLabel6':'#fff','cScaleLabel7':'#fff'}}}%%
 flowchart LR
     A[🏭 Ajuste na máquina<br/>CT-01 / CT-04] --> B[📋 Planilha de coleta<br/>1 linha = 1 tentativa]
     B --> C[🧹 Dados padronizados<br/>listas fixas + validações]
@@ -102,6 +127,20 @@ flowchart LR
     D --> E[🧮 Receita sugerida<br/>J1 / J2 / J3]
     E --> A
     B --> F[📊 Indicadores<br/>linha de base antes × depois]
+    classDef cor0 fill:#1f6feb,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor1 fill:#8957e5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor2 fill:#2ea043,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor3 fill:#db2777,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor4 fill:#0ea5a5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor5 fill:#f59e0b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor6 fill:#ef4444,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor7 fill:#64748b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    class A cor0
+    class B cor1
+    class C cor2
+    class D cor3
+    class E cor4
+    class F cor5
 ```
 
 ### 🧩 Como os dados são capturados
@@ -141,6 +180,8 @@ sugeridas em uso, o mesmo cálculo mostra o "depois".
 
 </details>
 
+<img width="100%" src="docs/img/ce_pt_sec_5.svg" alt=""/>
+
 ## 📱 Tablet na produção
 
 O programa roda em um **tablet Windows na linha de corte**, com uma tela própria para o operador:
@@ -161,11 +202,23 @@ de anotar para outra pessoa digitar depois, e **recebe a receita sugerida** para
 > As imagens são capturas da tela do tablet com um banco **100% fictício**.
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#ffffff','lineColor':'#d4a373','secondaryColor':'#8957e5','tertiaryColor':'#2ea043','fontSize':'15px','cScale0':'#1f6feb','cScale1':'#8957e5','cScale2':'#2ea043','cScale3':'#db2777','cScale4':'#0ea5a5','cScale5':'#f59e0b','cScale6':'#ef4444','cScale7':'#64748b','cScaleLabel0':'#fff','cScaleLabel1':'#fff','cScaleLabel2':'#fff','cScaleLabel3':'#fff','cScaleLabel4':'#fff','cScaleLabel5':'#fff','cScaleLabel6':'#fff','cScaleLabel7':'#fff'}}}%%
 flowchart LR
     T[📱 Operador no tablet] -->|registra a tentativa| B[(🗃️ Banco único na rede)]
     B -->|receita aprovada na mesma máquina| T
     B --> P[💻 PCP: completa norma, largura<br/>e comprimento, acompanha relatórios]
     P --> B
+    classDef cor0 fill:#1f6feb,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor1 fill:#8957e5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor2 fill:#2ea043,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor3 fill:#db2777,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor4 fill:#0ea5a5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor5 fill:#f59e0b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor6 fill:#ef4444,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor7 fill:#64748b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    class T cor0
+    class B cor1
+    class P cor2
 ```
 
 - 👆 **Feito para toque**: botões grandes e o mínimo de digitação (só número da peça e espessura)
@@ -177,23 +230,74 @@ flowchart LR
 **O ciclo fecha assim:** a coleta deu o ponto de partida, o tablet na produção alimenta o banco a
 cada peça, e cada peça aprovada melhora a sugestão da próxima.
 
+<img width="100%" src="docs/img/ce_pt_sec_6.svg" alt=""/>
+
 ## 📸 Telas
 
+> [!NOTE]
 > Todas as fotos usam um banco **100% fictício** (peças, usinas e operadores inventados).
 
-![Registro com receita sugerida](docs/telas/01_registro_sugestao.png)
-*Registro de uma peça nova: a receita em verde veio de uma chapa já aprovada na mesma máquina.*
+<p align="center">
+  <img width="100%" src="docs/img/ce_pt_tela_1.svg" alt="Registro com receita sugerida"/><br/>
+  <img width="100%" src="docs/telas/01_registro_sugestao.png" alt="Registro com receita sugerida"/><br/>
+  <sub><i>Registro de uma peça nova: a receita em verde veio de uma chapa já aprovada na mesma máquina.</i></sub>
+</p>
 
-| | |
-|---|---|
-| ![Avisos](docs/telas/02_avisos.png) | ![Lista](docs/telas/03_lista.png) |
-| *Erro em vermelho e avisos em amarelo, sem janelas pulando* | *Registros salvos com o parâmetro final de cada peça* |
-| ![Receita teórica](docs/telas/04_receita_teorica.png) | ![Nome parecido](docs/telas/05_parecido.png) |
-| *Sem histórico, a receita teórica aparece com o aviso "ainda NÃO testada"* | *O mesmo nome nunca vira dois: aviso "parece com" embaixo do campo* |
-| ![Modo claro](docs/telas/06_claro.png) | ![Relatórios](docs/telas/07_relatorios.png) |
-| *Modo claro, escolhido por cada pessoa no botão sol/lua* | *Relatórios: indicadores, livro de receitas e defeitos por fornecedor* |
-| ![Fotos da chapa](docs/telas/08_fotos_chapa.png) | ![Como ajustar](docs/telas/09_guia.png) |
-| *Fotos da chapa na mesa, com a régua mostrando a flecha (desenhos fictícios)* | *Guia rápido "Como ajustar": escala, cascata, defeitos e regras de ouro* |
+<p align="center">
+  <img width="100%" src="docs/img/ce_pt_tela_2.svg" alt="Avisos"/><br/>
+  <img width="100%" src="docs/telas/02_avisos.png" alt="Avisos"/><br/>
+  <sub><i>Erro em vermelho e avisos em amarelo, sem janelas pulando</i></sub>
+</p>
+
+<p align="center">
+  <img width="100%" src="docs/img/ce_pt_tela_3.svg" alt="Lista"/><br/>
+  <img width="100%" src="docs/telas/03_lista.png" alt="Lista"/><br/>
+  <sub><i>Registros salvos com o parâmetro final de cada peça</i></sub>
+</p>
+
+<p align="center">
+  <img width="100%" src="docs/img/ce_pt_tela_4.svg" alt="Receita teórica"/><br/>
+  <img width="100%" src="docs/telas/04_receita_teorica.png" alt="Receita teórica"/><br/>
+  <sub><i>Sem histórico, a receita teórica aparece com o aviso "ainda NÃO testada"</i></sub>
+</p>
+
+<p align="center">
+  <img width="100%" src="docs/img/ce_pt_tela_5.svg" alt="Nome parecido"/><br/>
+  <img width="100%" src="docs/telas/05_parecido.png" alt="Nome parecido"/><br/>
+  <sub><i>O mesmo nome nunca vira dois: aviso "parece com" embaixo do campo</i></sub>
+</p>
+
+<details>
+<summary><b>🖼️ Mais 4 telas em tamanho grande</b></summary>
+
+<p align="center">
+  <img width="100%" src="docs/img/ce_pt_tela_6.svg" alt="Modo claro"/><br/>
+  <img width="100%" src="docs/telas/06_claro.png" alt="Modo claro"/><br/>
+  <sub><i>Modo claro, escolhido por cada pessoa no botão sol/lua</i></sub>
+</p>
+
+<p align="center">
+  <img width="100%" src="docs/img/ce_pt_tela_7.svg" alt="Relatórios"/><br/>
+  <img width="100%" src="docs/telas/07_relatorios.png" alt="Relatórios"/><br/>
+  <sub><i>Relatórios: indicadores, livro de receitas e defeitos por fornecedor</i></sub>
+</p>
+
+<p align="center">
+  <img width="100%" src="docs/img/ce_pt_tela_8.svg" alt="Fotos da chapa"/><br/>
+  <img width="100%" src="docs/telas/08_fotos_chapa.png" alt="Fotos da chapa"/><br/>
+  <sub><i>Fotos da chapa na mesa, com a régua mostrando a flecha (desenhos fictícios)</i></sub>
+</p>
+
+<p align="center">
+  <img width="100%" src="docs/img/ce_pt_tela_9.svg" alt="Como ajustar"/><br/>
+  <img width="100%" src="docs/telas/09_guia.png" alt="Como ajustar"/><br/>
+  <sub><i>Guia rápido "Como ajustar": escala, cascata, defeitos e regras de ouro</i></sub>
+</p>
+
+</details>
+
+
+<img width="100%" src="docs/img/ce_pt_sec_7.svg" alt=""/>
 
 ## ⚙️ Funcionalidades
 
@@ -214,14 +318,30 @@ cada peça, e cada peça aprovada melhora a sugestão da próxima.
 - 📋 **Planilha de coleta** que gerou o histórico inicial, com validações e indicadores de linha de base
 - 📅 Calendário no campo de data · executável que abre rápido a partir da pasta da rede
 
+<img width="100%" src="docs/img/ce_pt_sec_8.svg" alt=""/>
+
 ## 🧠 Como a sugestão funciona
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#ffffff','lineColor':'#d4a373','secondaryColor':'#8957e5','tertiaryColor':'#2ea043','fontSize':'15px','cScale0':'#1f6feb','cScale1':'#8957e5','cScale2':'#2ea043','cScale3':'#db2777','cScale4':'#0ea5a5','cScale5':'#f59e0b','cScale6':'#ef4444','cScale7':'#64748b','cScaleLabel0':'#fff','cScaleLabel1':'#fff','cScaleLabel2':'#fff','cScaleLabel3':'#fff','cScaleLabel4':'#fff','cScaleLabel5':'#fff','cScaleLabel6':'#fff','cScaleLabel7':'#fff'}}}%%
 flowchart TD
     A[Máquina + classe do aço + espessura] --> B{Existe chapa APROVADA<br/>na mesma máquina e classe,<br/>espessura ±0,25 mm?}
     B -- sim --> C[Prefere a mesma norma<br/>e depois a mais recente]
     C --> D[🟢 Receita aprendida<br/>mostra de qual peça veio]
     B -- não --> E[⚪ Receita teórica do procedimento<br/>com aviso: ainda NÃO testada]
+    classDef cor0 fill:#1f6feb,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor1 fill:#8957e5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor2 fill:#2ea043,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor3 fill:#db2777,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor4 fill:#0ea5a5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor5 fill:#f59e0b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor6 fill:#ef4444,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor7 fill:#64748b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    class A cor0
+    class B cor1
+    class C cor2
+    class D cor3
+    class E cor4
 ```
 
 <details>
@@ -239,15 +359,32 @@ flowchart TD
 
 </details>
 
+<img width="100%" src="docs/img/ce_pt_sec_9.svg" alt=""/>
+
 ## 🏛️ Arquitetura
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#ffffff','lineColor':'#d4a373','secondaryColor':'#8957e5','tertiaryColor':'#2ea043','fontSize':'15px','cScale0':'#1f6feb','cScale1':'#8957e5','cScale2':'#2ea043','cScale3':'#db2777','cScale4':'#0ea5a5','cScale5':'#f59e0b','cScale6':'#ef4444','cScale7':'#64748b','cScaleLabel0':'#fff','cScaleLabel1':'#fff','cScaleLabel2':'#fff','cScaleLabel3':'#fff','cScaleLabel4':'#fff','cScaleLabel5':'#fff','cScaleLabel6':'#fff','cScaleLabel7':'#fff'}}}%%
 flowchart LR
     I[Interface<br/>PySide6] --> R[Regras<br/>validação + sugestão]
     I --> D[Dados<br/>Repositório SQLite]
     D --> B[(Banco na pasta<br/>da rede)]
     D --> K[backup/<br/>cópia diária]
     L[Lançador na rede] -->|copia para o PC| I
+    classDef cor0 fill:#1f6feb,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor1 fill:#8957e5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor2 fill:#2ea043,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor3 fill:#db2777,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor4 fill:#0ea5a5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor5 fill:#f59e0b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor6 fill:#ef4444,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor7 fill:#64748b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    class I cor0
+    class R cor1
+    class D cor2
+    class B cor3
+    class K cor4
+    class L cor5
 ```
 
 A regra de negócio não conhece a tela: é testada sozinha. O banco fica atrás de uma classe
@@ -267,6 +404,7 @@ repositório, então dá para trocar no futuro sem mexer no resto.
 ### 🗃️ Modelo de dados
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#ffffff','lineColor':'#d4a373','secondaryColor':'#8957e5','tertiaryColor':'#2ea043','fontSize':'15px','cScale0':'#1f6feb','cScale1':'#8957e5','cScale2':'#2ea043','cScale3':'#db2777','cScale4':'#0ea5a5','cScale5':'#f59e0b','cScale6':'#ef4444','cScale7':'#64748b','cScaleLabel0':'#fff','cScaleLabel1':'#fff','cScaleLabel2':'#fff','cScaleLabel3':'#fff','cScaleLabel4':'#fff','cScaleLabel5':'#fff','cScaleLabel6':'#fff','cScaleLabel7':'#fff'}}}%%
 erDiagram
     REGISTROS ||--o{ TENTATIVAS : tem
     REGISTROS {
@@ -293,6 +431,8 @@ erDiagram
     }
 ```
 
+<img width="100%" src="docs/img/ce_pt_sec_10.svg" alt=""/>
+
 ## 🗺️ Roteiro
 
 - [x] **Fase 1:** registro, tentativas, receita sugerida, conferência, lista, Lixeira, backup
@@ -312,6 +452,8 @@ computador. Ela foi substituída pelo programa desktop (ver
 
 </details>
 
+<img width="100%" src="docs/img/ce_pt_sec_11.svg" alt=""/>
+
 ## 📁 Estrutura do repositório
 
 ```
@@ -323,6 +465,8 @@ src/parametros/
 tests/           testes automáticos (dados fictícios)
 docs/            decisões (ADR) e fotos das telas
 ```
+
+<img width="100%" src="docs/img/ce_pt_sec_12.svg" alt=""/>
 
 ## 💼 Competências
 
@@ -336,3 +480,7 @@ banco de dados em rede · testes automáticos · desenvolvimento com IA.
 **Cada chapa aprovada deixa a próxima mais fácil.**
 
 </div>
+
+<p align="center">
+  <img width="100%" src="docs/img/ce_rodape.svg" alt=""/>
+</p>

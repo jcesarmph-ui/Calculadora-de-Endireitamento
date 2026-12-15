@@ -6,7 +6,12 @@
 
 <div align="center">
 
-# 🧮 Parameter Calculator — Sheet Leveling
+<img width="100%" src="docs/img/ce_en_hero.svg" alt="Parameter Calculator"/>
+
+<p align="center">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=19&pause=1200&color=58A6FF&center=true&vCenter=true&width=820&lines=From+trial+and+error+to+instant+suggestion%3BRecipe+taken+from+an+already+approved+sheet%3BAvoids+apparent+flatness%3BIn+use+on+the+production+floor%2C+on+a+tablet" alt=""/>
+</p>
+
 
 ![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![PySide6](https://img.shields.io/badge/PySide6-Qt-41CD52?style=for-the-badge&logo=qt&logoColor=white)
@@ -28,6 +33,8 @@ next similar material, on the same machine.**
 
 ---
 
+<img width="100%" src="docs/img/ce_en_sec_1.svg" alt=""/>
+
 ## 🎯 Overview
 
 | ❌ Problem | 💡 Solution | ✅ Result |
@@ -38,6 +45,7 @@ next similar material, on the same machine.**
 | Adjustment mistakes only showed up on the sheet | Instant checks: machine limits, set order, defects the rolls cannot correct | Warnings before the mistake happens |
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#ffffff','lineColor':'#d4a373','secondaryColor':'#8957e5','tertiaryColor':'#2ea043','fontSize':'15px','cScale0':'#1f6feb','cScale1':'#8957e5','cScale2':'#2ea043','cScale3':'#db2777','cScale4':'#0ea5a5','cScale5':'#f59e0b','cScale6':'#ef4444','cScale7':'#64748b','cScaleLabel0':'#fff','cScaleLabel1':'#fff','cScaleLabel2':'#fff','cScaleLabel3':'#fff','cScaleLabel4':'#fff','cScaleLabel5':'#fff','cScaleLabel6':'#fff','cScaleLabel7':'#fff'}}}%%
 mindmap
   root((Parameter Calculator))
     Record
@@ -62,6 +70,8 @@ sheet comes out flat and warps later during laser/plasma cutting.
 
 ---
 
+<img width="100%" src="docs/img/ce_en_sec_2.svg" alt=""/>
+
 ## ⏱️ Impact: Before × After
 
 | Task | ⏳ Before | ⚡ After | 📉 Gain |
@@ -74,7 +84,17 @@ Before, the time depended on how many attempts it took to reach a reasonable res
 
 ---
 
+<img width="100%" src="docs/img/ce_en_sec_3.svg" alt=""/>
+
 ## 📊 By the numbers
+
+<table>
+<tr><td width="33%"><img src="docs/img/ce_en_card_1.svg" alt="55 Automated tests"/></td><td width="33%"><img src="docs/img/ce_en_card_2.svg" alt="~3,400 Lines of code"/></td><td width="33%"><img src="docs/img/ce_en_card_3.svg" alt="29 Data columns collected per"/></td></tr>
+<tr><td width="33%"><img src="docs/img/ce_en_card_4.svg" alt="2 Machines covered"/></td><td width="33%"><img src="docs/img/ce_en_card_5.svg" alt="3 Phases completed"/></td><td width="33%"><img src="docs/img/ce_en_card_6.svg" alt="3 Recorded decisions"/></td></tr>
+</table>
+
+<details>
+<summary><b>📋 See all numbers with explanations</b></summary>
 
 | Item | Value |
 |---|---|
@@ -86,6 +106,10 @@ Before, the time depended on how many attempts it took to reach a reasonable res
 | Phases completed | 3 of 3 |
 | Recorded decisions (ADR) | 3 |
 
+</details>
+
+<img width="100%" src="docs/img/ce_en_sec_4.svg" alt=""/>
+
 ## 🔬 Data collection
 
 Before suggesting any recipe, the program needed **reliable history**. Since that history did not
@@ -94,6 +118,7 @@ the program needs in order to learn, used at the machines to record every roll a
 collected feeds the program, which then returns recipes based on what really worked on each machine.
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#ffffff','lineColor':'#d4a373','secondaryColor':'#8957e5','tertiaryColor':'#2ea043','fontSize':'15px','cScale0':'#1f6feb','cScale1':'#8957e5','cScale2':'#2ea043','cScale3':'#db2777','cScale4':'#0ea5a5','cScale5':'#f59e0b','cScale6':'#ef4444','cScale7':'#64748b','cScaleLabel0':'#fff','cScaleLabel1':'#fff','cScaleLabel2':'#fff','cScaleLabel3':'#fff','cScaleLabel4':'#fff','cScaleLabel5':'#fff','cScaleLabel6':'#fff','cScaleLabel7':'#fff'}}}%%
 flowchart LR
     A[🏭 Adjustment at the machine<br/>CT-01 / CT-04] --> B[📋 Collection spreadsheet<br/>1 row = 1 attempt]
     B --> C[🧹 Standardized data<br/>fixed lists + validations]
@@ -101,6 +126,20 @@ flowchart LR
     D --> E[🧮 Suggested recipe<br/>J1 / J2 / J3]
     E --> A
     B --> F[📊 Indicators<br/>baseline before × after]
+    classDef cor0 fill:#1f6feb,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor1 fill:#8957e5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor2 fill:#2ea043,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor3 fill:#db2777,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor4 fill:#0ea5a5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor5 fill:#f59e0b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor6 fill:#ef4444,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor7 fill:#64748b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    class A cor0
+    class B cor1
+    class C cor2
+    class D cor3
+    class E cor4
+    class F cor5
 ```
 
 ### 🧩 How the data is captured
@@ -140,6 +179,8 @@ suggested recipes in use, the same calculation shows the "after".
 
 </details>
 
+<img width="100%" src="docs/img/ce_en_sec_5.svg" alt=""/>
+
 ## 📱 Tablet on the production floor
 
 The program runs on a **Windows tablet at the cutting line**, with a dedicated screen for the
@@ -161,11 +202,23 @@ recipe** for the part.
 > The images are captures of the tablet screen with a **100% fictitious** database.
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#ffffff','lineColor':'#d4a373','secondaryColor':'#8957e5','tertiaryColor':'#2ea043','fontSize':'15px','cScale0':'#1f6feb','cScale1':'#8957e5','cScale2':'#2ea043','cScale3':'#db2777','cScale4':'#0ea5a5','cScale5':'#f59e0b','cScale6':'#ef4444','cScale7':'#64748b','cScaleLabel0':'#fff','cScaleLabel1':'#fff','cScaleLabel2':'#fff','cScaleLabel3':'#fff','cScaleLabel4':'#fff','cScaleLabel5':'#fff','cScaleLabel6':'#fff','cScaleLabel7':'#fff'}}}%%
 flowchart LR
     T[📱 Operator on the tablet] -->|records the attempt| B[(🗃️ Single network database)]
     B -->|recipe approved on the same machine| T
     B --> P[💻 PCP: completes standard, width<br/>and length, follows reports]
     P --> B
+    classDef cor0 fill:#1f6feb,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor1 fill:#8957e5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor2 fill:#2ea043,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor3 fill:#db2777,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor4 fill:#0ea5a5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor5 fill:#f59e0b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor6 fill:#ef4444,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor7 fill:#64748b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    class T cor0
+    class B cor1
+    class P cor2
 ```
 
 - 👆 **Made for touch**: large buttons and minimal typing (only part number and thickness)
@@ -178,23 +231,74 @@ flowchart LR
 production floor feeds the database with every part, and every approved part improves the suggestion
 for the next one.
 
+<img width="100%" src="docs/img/ce_en_sec_6.svg" alt=""/>
+
 ## 📸 Screens
 
+> [!NOTE]
 > All photos use a **100% fictitious** database (invented parts, mills and operators).
 
-![Record with suggested recipe](docs/telas/01_registro_sugestao.png)
-*Record of a new part: the green recipe came from a sheet already approved on the same machine.*
+<p align="center">
+  <img width="100%" src="docs/img/ce_en_tela_1.svg" alt="Record with suggested recipe"/><br/>
+  <img width="100%" src="docs/telas/01_registro_sugestao.png" alt="Record with suggested recipe"/><br/>
+  <sub><i>Record of a new part: the green recipe came from a sheet already approved on the same machine.</i></sub>
+</p>
 
-| | |
-|---|---|
-| ![Warnings](docs/telas/02_avisos.png) | ![List](docs/telas/03_lista.png) |
-| *Error in red and warnings in yellow, with no pop-up windows* | *Saved records with the final parameter of each part* |
-| ![Theoretical recipe](docs/telas/04_receita_teorica.png) | ![Similar name](docs/telas/05_parecido.png) |
-| *With no history, the theoretical recipe appears with the "NOT yet tested" warning* | *The same name never becomes two: a "looks like" warning below the field* |
-| ![Light mode](docs/telas/06_claro.png) | ![Reports](docs/telas/07_relatorios.png) |
-| *Light mode, chosen by each person with the sun/moon button* | *Reports: indicators, recipe book and defects per supplier* |
-| ![Sheet photos](docs/telas/08_fotos_chapa.png) | ![How to adjust](docs/telas/09_guia.png) |
-| *Photos of the sheet on the table, with the ruler showing the camber (fictitious drawings)* | *"How to adjust" quick guide: scale, cascade, defects and golden rules* |
+<p align="center">
+  <img width="100%" src="docs/img/ce_en_tela_2.svg" alt="Warnings"/><br/>
+  <img width="100%" src="docs/telas/02_avisos.png" alt="Warnings"/><br/>
+  <sub><i>Error in red and warnings in yellow, with no pop-up windows</i></sub>
+</p>
+
+<p align="center">
+  <img width="100%" src="docs/img/ce_en_tela_3.svg" alt="List"/><br/>
+  <img width="100%" src="docs/telas/03_lista.png" alt="List"/><br/>
+  <sub><i>Saved records with the final parameter of each part</i></sub>
+</p>
+
+<p align="center">
+  <img width="100%" src="docs/img/ce_en_tela_4.svg" alt="Theoretical recipe"/><br/>
+  <img width="100%" src="docs/telas/04_receita_teorica.png" alt="Theoretical recipe"/><br/>
+  <sub><i>With no history, the theoretical recipe appears with the "NOT yet tested" warning</i></sub>
+</p>
+
+<p align="center">
+  <img width="100%" src="docs/img/ce_en_tela_5.svg" alt="Similar name"/><br/>
+  <img width="100%" src="docs/telas/05_parecido.png" alt="Similar name"/><br/>
+  <sub><i>The same name never becomes two: a "looks like" warning below the field</i></sub>
+</p>
+
+<details>
+<summary><b>🖼️ 4 more screens in large size</b></summary>
+
+<p align="center">
+  <img width="100%" src="docs/img/ce_en_tela_6.svg" alt="Light mode"/><br/>
+  <img width="100%" src="docs/telas/06_claro.png" alt="Light mode"/><br/>
+  <sub><i>Light mode, chosen by each person with the sun/moon button</i></sub>
+</p>
+
+<p align="center">
+  <img width="100%" src="docs/img/ce_en_tela_7.svg" alt="Reports"/><br/>
+  <img width="100%" src="docs/telas/07_relatorios.png" alt="Reports"/><br/>
+  <sub><i>Reports: indicators, recipe book and defects per supplier</i></sub>
+</p>
+
+<p align="center">
+  <img width="100%" src="docs/img/ce_en_tela_8.svg" alt="Sheet photos"/><br/>
+  <img width="100%" src="docs/telas/08_fotos_chapa.png" alt="Sheet photos"/><br/>
+  <sub><i>Photos of the sheet on the table, with the ruler showing the camber (fictitious drawings)</i></sub>
+</p>
+
+<p align="center">
+  <img width="100%" src="docs/img/ce_en_tela_9.svg" alt="How to adjust"/><br/>
+  <img width="100%" src="docs/telas/09_guia.png" alt="How to adjust"/><br/>
+  <sub><i>"How to adjust" quick guide: scale, cascade, defects and golden rules</i></sub>
+</p>
+
+</details>
+
+
+<img width="100%" src="docs/img/ce_en_sec_7.svg" alt=""/>
 
 ## ⚙️ Features
 
@@ -215,14 +319,30 @@ for the next one.
 - 📋 **Collection spreadsheet** that produced the initial history, with validations and baseline indicators
 - 📅 Calendar on the date field · executable that opens quickly from the network folder
 
+<img width="100%" src="docs/img/ce_en_sec_8.svg" alt=""/>
+
 ## 🧠 How the suggestion works
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#ffffff','lineColor':'#d4a373','secondaryColor':'#8957e5','tertiaryColor':'#2ea043','fontSize':'15px','cScale0':'#1f6feb','cScale1':'#8957e5','cScale2':'#2ea043','cScale3':'#db2777','cScale4':'#0ea5a5','cScale5':'#f59e0b','cScale6':'#ef4444','cScale7':'#64748b','cScaleLabel0':'#fff','cScaleLabel1':'#fff','cScaleLabel2':'#fff','cScaleLabel3':'#fff','cScaleLabel4':'#fff','cScaleLabel5':'#fff','cScaleLabel6':'#fff','cScaleLabel7':'#fff'}}}%%
 flowchart TD
     A[Machine + steel class + thickness] --> B{Is there an APPROVED sheet<br/>on the same machine and class,<br/>thickness ±0.25 mm?}
     B -- yes --> C[Prefers the same standard<br/>and then the most recent]
     C --> D[🟢 Learned recipe<br/>shows which part it came from]
     B -- no --> E[⚪ Theoretical recipe from the procedure<br/>with warning: NOT yet tested]
+    classDef cor0 fill:#1f6feb,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor1 fill:#8957e5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor2 fill:#2ea043,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor3 fill:#db2777,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor4 fill:#0ea5a5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor5 fill:#f59e0b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor6 fill:#ef4444,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor7 fill:#64748b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    class A cor0
+    class B cor1
+    class C cor2
+    class D cor3
+    class E cor4
 ```
 
 <details>
@@ -240,15 +360,32 @@ flowchart TD
 
 </details>
 
+<img width="100%" src="docs/img/ce_en_sec_9.svg" alt=""/>
+
 ## 🏛️ Architecture
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#ffffff','lineColor':'#d4a373','secondaryColor':'#8957e5','tertiaryColor':'#2ea043','fontSize':'15px','cScale0':'#1f6feb','cScale1':'#8957e5','cScale2':'#2ea043','cScale3':'#db2777','cScale4':'#0ea5a5','cScale5':'#f59e0b','cScale6':'#ef4444','cScale7':'#64748b','cScaleLabel0':'#fff','cScaleLabel1':'#fff','cScaleLabel2':'#fff','cScaleLabel3':'#fff','cScaleLabel4':'#fff','cScaleLabel5':'#fff','cScaleLabel6':'#fff','cScaleLabel7':'#fff'}}}%%
 flowchart LR
     I[Interface<br/>PySide6] --> R[Rules<br/>validation + suggestion]
     I --> D[Data<br/>SQLite repository]
     D --> B[(Database in the<br/>network folder)]
     D --> K[backup/<br/>daily copy]
     L[Network launcher] -->|copies to the PC| I
+    classDef cor0 fill:#1f6feb,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor1 fill:#8957e5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor2 fill:#2ea043,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor3 fill:#db2777,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor4 fill:#0ea5a5,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor5 fill:#f59e0b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor6 fill:#ef4444,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    classDef cor7 fill:#64748b,stroke:#ffffff,stroke-width:1.5px,color:#ffffff
+    class I cor0
+    class R cor1
+    class D cor2
+    class B cor3
+    class K cor4
+    class L cor5
 ```
 
 The business rules do not know the screen: they are tested on their own. The database sits behind a
@@ -268,6 +405,7 @@ repository class, so it can be swapped in the future without touching the rest.
 ### 🗃️ Data model
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f6feb','primaryTextColor':'#ffffff','primaryBorderColor':'#ffffff','lineColor':'#d4a373','secondaryColor':'#8957e5','tertiaryColor':'#2ea043','fontSize':'15px','cScale0':'#1f6feb','cScale1':'#8957e5','cScale2':'#2ea043','cScale3':'#db2777','cScale4':'#0ea5a5','cScale5':'#f59e0b','cScale6':'#ef4444','cScale7':'#64748b','cScaleLabel0':'#fff','cScaleLabel1':'#fff','cScaleLabel2':'#fff','cScaleLabel3':'#fff','cScaleLabel4':'#fff','cScaleLabel5':'#fff','cScaleLabel6':'#fff','cScaleLabel7':'#fff'}}}%%
 erDiagram
     REGISTROS ||--o{ TENTATIVAS : has
     REGISTROS {
@@ -294,6 +432,8 @@ erDiagram
     }
 ```
 
+<img width="100%" src="docs/img/ce_en_sec_10.svg" alt=""/>
+
 ## 🗺️ Roadmap
 
 - [x] **Phase 1:** record, attempts, suggested recipe, checks, list, Recycle bin, backup
@@ -313,6 +453,8 @@ replaced by the desktop program (see
 
 </details>
 
+<img width="100%" src="docs/img/ce_en_sec_11.svg" alt=""/>
+
 ## 📁 Repository structure
 
 ```
@@ -324,6 +466,8 @@ src/parametros/
 tests/           automated tests (fictitious data)
 docs/            decisions (ADR) and screen photos
 ```
+
+<img width="100%" src="docs/img/ce_en_sec_12.svg" alt=""/>
 
 ## 💼 Skills
 
@@ -337,3 +481,7 @@ network database · automated tests · AI-assisted development.
 **Every approved sheet makes the next one easier.**
 
 </div>
+
+<p align="center">
+  <img width="100%" src="docs/img/ce_rodape.svg" alt=""/>
+</p>
